@@ -12,7 +12,7 @@ export default function PrivacyPage() {
         </a>
 
         <h1 className="text-3xl font-bold text-zinc-900 dark:text-zinc-100 mb-2">Privacy Policy</h1>
-        <p className="text-sm text-zinc-500 dark:text-zinc-400 mb-8">Last updated: October 11, 2026</p>
+        <p className="text-sm text-zinc-500 dark:text-zinc-400 mb-8">Last updated: December 2, 2026</p>
 
         <div className="space-y-6 text-zinc-700 dark:text-zinc-300 leading-relaxed">
           <p>This Privacy Policy describes Our policies and procedures on the collection, use and disclosure of Your information when You use the Service and tells You about Your privacy rights and how the law protects You.</p>
@@ -142,6 +142,11 @@ export default function PrivacyPage() {
           <h2 className="text-2xl font-semibold text-zinc-900 dark:text-zinc-100 mt-8 mb-4">Links to Other Websites</h2>
           <p>Our Service may contain links to other websites that are not operated by Us. If You click on a third-party link, You will be directed to that third party&apos;s site. We strongly advise You to review the Privacy Policy of every site You visit.</p>
           <p>We have no control over and assume no responsibility for the content, privacy policies or practices of any third-party sites or services.</p>
+
+          <h2 className="text-2xl font-semibold text-zinc-900 dark:text-zinc-100 mt-8 mb-4">Google Sign-In</h2>
+          <p>If you sign in with Google, Linkfol receives your name, email address, and profile picture from your Google account. We use this information only to create and sign you in to your Linkfol account and to pre-fill your digital business card. We do not access your Gmail, contacts, Drive, or any other Google data.</p>
+          <p>We do not sell Google user data, share it with third parties, or use it for advertising. It is stored securely with your account and is deleted when you delete your account. You can also revoke Linkfol&apos;s access anytime at <a href="https://myaccount.google.com/permissions" className="text-blue-600 hover:underline" target="_blank" rel="noopener noreferrer">https://myaccount.google.com/permissions</a>.</p>
+          <p>Linkfol&apos;s use of information received from Google APIs adheres to the <a href="https://developers.google.com/terms/api-services-user-data-policy" className="text-blue-600 hover:underline" target="_blank" rel="noopener noreferrer">Google API Services User Data Policy</a>, including the Limited Use requirements.</p>
 
           <h2 className="text-2xl font-semibold text-zinc-900 dark:text-zinc-100 mt-8 mb-4">Changes to this Privacy Policy</h2>
           <p>We may update Our Privacy Policy from time to time. We will notify You of any changes by posting the new Privacy Policy on this page.</p>
