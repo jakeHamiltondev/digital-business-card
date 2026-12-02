@@ -358,6 +358,10 @@ export default async function Home({
       {/* Footer */}
       <footer className="border-t border-zinc-200 py-10 text-center dark:border-zinc-800">
         <p className="text-sm text-zinc-400 dark:text-zinc-600">© 2026 Linkfol</p>
+        <div className="mt-3 flex justify-center gap-4 text-sm">
+          <a href="/privacy" className="text-zinc-400 transition-colors hover:text-zinc-600 dark:text-zinc-600 dark:hover:text-zinc-400">Privacy Policy</a>
+          <a href="/terms" className="text-zinc-400 transition-colors hover:text-zinc-600 dark:text-zinc-600 dark:hover:text-zinc-400">Terms of Service</a>
+        </div>
         <div className="mt-4 flex justify-center">
           <VeteranBadge size="md" />
         </div>
