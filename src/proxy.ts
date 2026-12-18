@@ -3,7 +3,7 @@ import { NextResponse } from 'next/server'
 import type { NextRequest } from 'next/server'
 
 const RESERVED_REDIRECT = new Set(['login', 'signin', 'signup'])
-const PROTECTED_PATHS = ['/dashboard']
+const PROTECTED_PATHS = ['/dashboard', '/edit', '/cards']
 
 export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl
