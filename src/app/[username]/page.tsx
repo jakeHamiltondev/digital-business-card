@@ -176,11 +176,15 @@ export default async function UserCardPage({ params, searchParams }: Props) {
 
   async function signInToSave() {
     'use server'
+    const h = await headers()
+    const host = h.get('host') ?? 'localhost:3000'
+    const proto = h.get('x-forwarded-proto') ?? (host.startsWith('localhost') ? 'http' : 'https')
+    const origin = `${proto}://${host}`
     const supabase = await createClient()
     const { data, error } = await supabase.auth.signInWithOAuth({
       provider: 'google',
       options: {
-        redirectTo: `${siteUrl}/auth/callback?save=${username}`,
+        redirectTo: `${origin}/auth/callback?save=${username}`,
       },
     })
     if (error) throw error
@@ -189,11 +193,16 @@ export default async function UserCardPage({ params, searchParams }: Props) {
 
   async function signInWithMicrosoftToSave() {
     'use server'
+    const h = await headers()
+    const host = h.get('host') ?? 'localhost:3000'
+    const proto = h.get('x-forwarded-proto') ?? (host.startsWith('localhost') ? 'http' : 'https')
+    const origin = `${proto}://${host}`
     const supabase = await createClient()
     const { data, error } = await supabase.auth.signInWithOAuth({
       provider: 'azure',
       options: {
-        redirectTo: `${siteUrl}/auth/callback?save=${username}`,
+        redirectTo: `${origin}/auth/callback?save=${username}`,
+        scopes: 'email',
         queryParams: { prompt: 'select_account' },
       },
     })

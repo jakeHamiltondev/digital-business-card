@@ -55,10 +55,11 @@ function MicrosoftIcon({ className }: { className?: string }) {
   )
 }
 
-function SignInButtons() {
+function SignInButtons({ next }: { next?: string }) {
   return (
     <div className="flex flex-col items-center gap-3 sm:flex-row">
       <form action={signInWithGoogle}>
+        {next && <input type="hidden" name="next" value={next} />}
         <button
           type="submit"
           className="flex items-center gap-2.5 rounded-xl bg-zinc-900 px-6 py-3.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-zinc-700 dark:bg-zinc-50 dark:text-zinc-900 dark:hover:bg-zinc-200"
@@ -68,6 +69,7 @@ function SignInButtons() {
         </button>
       </form>
       <form action={signInWithMicrosoft}>
+        {next && <input type="hidden" name="next" value={next} />}
         <button
           type="submit"
           className="flex items-center gap-2.5 rounded-xl bg-zinc-900 px-6 py-3.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-zinc-700 dark:bg-zinc-50 dark:text-zinc-900 dark:hover:bg-zinc-200"
@@ -80,10 +82,11 @@ function SignInButtons() {
   )
 }
 
-function SignInButtonsDark() {
+function SignInButtonsDark({ next }: { next?: string }) {
   return (
     <div className="flex flex-col items-center gap-3 sm:flex-row">
       <form action={signInWithGoogle}>
+        {next && <input type="hidden" name="next" value={next} />}
         <button
           type="submit"
           className="flex items-center gap-2.5 rounded-xl bg-white px-6 py-3.5 text-sm font-semibold text-zinc-900 shadow-sm transition-colors hover:bg-zinc-100"
@@ -93,6 +96,7 @@ function SignInButtonsDark() {
         </button>
       </form>
       <form action={signInWithMicrosoft}>
+        {next && <input type="hidden" name="next" value={next} />}
         <button
           type="submit"
           className="flex items-center gap-2.5 rounded-xl bg-white px-6 py-3.5 text-sm font-semibold text-zinc-900 shadow-sm transition-colors hover:bg-zinc-100"
@@ -172,8 +176,13 @@ export default async function Home({
   } = await supabase.auth.getUser()
   if (user) redirect('/dashboard')
 
-  const { ref } = await searchParams
+  const { ref, next: rawNext, error: rawError } = await searchParams
   const referralCode = typeof ref === 'string' ? ref.slice(0, 64).replace(/[^a-zA-Z0-9_-]/g, '') : ''
+  const nextParam =
+    typeof rawNext === 'string' && rawNext.startsWith('/') && !rawNext.startsWith('//')
+      ? rawNext
+      : ''
+  const hasAuthError = rawError === 'auth_failed'
 
   return (
     <div className="flex min-h-screen flex-col bg-zinc-50 dark:bg-zinc-950">
@@ -184,6 +193,7 @@ export default async function Home({
         <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4">
           <LinkfolLogo size="sm" />
           <form action={signInWithGoogle}>
+            {nextParam && <input type="hidden" name="next" value={nextParam} />}
             <button
               type="submit"
               className="rounded-lg bg-zinc-900 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-zinc-700 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-300"
@@ -216,7 +226,12 @@ export default async function Home({
             anytime from your phone — no reprints, no missed connections.
           </p>
           <div className="mt-10 flex flex-col items-center gap-4">
-            <SignInButtons />
+            {hasAuthError && (
+              <p className="rounded-lg bg-red-50 px-4 py-2.5 text-sm text-red-600 dark:bg-red-950 dark:text-red-400">
+                Sign-in didn&apos;t work — please try again.
+              </p>
+            )}
+            <SignInButtons next={nextParam} />
             <p className="text-sm text-zinc-400 dark:text-zinc-500">
               Already have an account? Same buttons, just sign in.
             </p>
@@ -347,7 +362,7 @@ export default async function Home({
             Create your digital card in minutes. It&rsquo;s waiting for you.
           </p>
           <div className="flex flex-col items-center gap-4">
-            <SignInButtonsDark />
+            <SignInButtonsDark next={nextParam} />
             <p className="text-sm text-zinc-500">
               Already have an account? Same buttons, just sign in.
             </p>

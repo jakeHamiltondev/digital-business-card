@@ -4,6 +4,11 @@ import { createClient } from '@/lib/supabase/server'
 import { revalidatePath } from 'next/cache'
 import type { Persona, StudentInfo, RecruiterInfo, PhoneEntry } from '@/lib/types'
 
+const RESERVED_SLUGS = new Set([
+  'login', 'signin', 'signup', 'logout', 'auth', 'dashboard',
+  'edit', 'privacy', 'terms', 'api',
+])
+
 export async function checkUsername(username: string): Promise<{ available: boolean }> {
   if (!username || username.length < 2) return { available: false }
 
@@ -15,6 +20,7 @@ export async function checkUsername(username: string): Promise<{ available: bool
 
   const clean = username.toLowerCase().replace(/[^a-z0-9-]/g, '')
   if (!clean || clean.length < 2) return { available: false }
+  if (RESERVED_SLUGS.has(clean)) return { available: false }
 
   const { data } = await supabase
     .from('profiles')
@@ -59,6 +65,7 @@ export async function saveOnboardingProfile(data: {
 
   const username = data.username.toLowerCase().trim()
   if (!username) return { success: false, error: 'Username is required' }
+  if (RESERVED_SLUGS.has(username)) return { success: false, error: 'That username is not available' }
 
   const { data: existing } = await supabase
     .from('profiles')
