@@ -17,7 +17,13 @@ export default async function Navbar() {
 
   if (!user) return null
 
-  const initial = (user.user_metadata?.full_name?.[0] ?? user.email?.[0] ?? 'U').toUpperCase()
+  const { data: profile } = await supabase
+    .from('profiles')
+    .select('full_name')
+    .eq('id', user.id)
+    .maybeSingle()
+
+  const initial = (profile?.full_name?.[0] ?? user.user_metadata?.full_name?.[0] ?? user.email?.[0] ?? 'U').toUpperCase()
   const email = user.email ?? ''
 
   return (

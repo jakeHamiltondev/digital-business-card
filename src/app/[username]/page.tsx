@@ -202,7 +202,7 @@ export default async function UserCardPage({ params, searchParams }: Props) {
       provider: 'azure',
       options: {
         redirectTo: `${origin}/auth/callback?save=${username}`,
-        scopes: 'email',
+        scopes: 'email profile',
         queryParams: { prompt: 'select_account' },
       },
     })

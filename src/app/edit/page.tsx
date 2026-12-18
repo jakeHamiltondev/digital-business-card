@@ -18,7 +18,7 @@ export default async function EditPage() {
   } = await supabase.auth.getUser()
 
   if (!user) {
-    redirect('/')
+    redirect('/?next=/edit')
   }
 
   const [{ data: existing }, { count: resumeCount }] = await Promise.all([

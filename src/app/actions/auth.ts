@@ -53,7 +53,7 @@ export async function signInWithMicrosoft(formData: FormData) {
     provider: 'azure',
     options: {
       redirectTo: callbackUrl,
-      scopes: 'email',
+      scopes: 'email profile',
       queryParams: { prompt: 'select_account' },
     },
   })

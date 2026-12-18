@@ -4,6 +4,7 @@ import { FileText } from 'lucide-react'
 import type { LayoutFaceProps } from '../types'
 import { generateCardColors, type CardColorTokens } from '@/lib/color-utils'
 import { getThemeCardColors } from '@/lib/themes'
+import { getPersonaConfig } from '@/lib/persona-config'
 import SaveContactButton from '../shared/SaveContactButton'
 import QRCodeMini from '@/components/QRCodeMini'
 
@@ -162,6 +163,14 @@ export function LetterheadFront({ profile, pageUrl, userIsPro, t, hasResume }: L
   const dot          = hasBrandColors ? 'rgba(255,255,255,0.10)' : themeTokens.dot
   const avatarGrad   = hasBrandColors ? cc.buttonBg : themeTokens.avatarGradient
 
+  const vcardCfg = getPersonaConfig(profile.persona).vcard
+  const titleDisplay = vcardCfg.titleSource === 'major'
+    ? (profile.student_info?.major ?? null)
+    : (profile.title ?? null)
+  const orgDisplay = vcardCfg.orgSource === 'university'
+    ? (profile.student_info?.university ?? null)
+    : (profile.company ?? null)
+
   const phones = (profile.phones?.length ?? 0) > 0
     ? (profile.phones ?? [])
     : profile.phone
@@ -283,8 +292,7 @@ export function LetterheadFront({ profile, pageUrl, userIsPro, t, hasResume }: L
           {profile.full_name || profile.username}
         </div>
 
-        {/* Title · Company */}
-        {(profile.title || profile.company) && (
+        {(titleDisplay || orgDisplay) && (
           <div
             style={{
               fontSize: 13.5,
@@ -293,7 +301,7 @@ export function LetterheadFront({ profile, pageUrl, userIsPro, t, hasResume }: L
               marginTop: 3,
             }}
           >
-            {profile.title}{profile.company ? ` · ${profile.company}` : ''}
+            {titleDisplay}{orgDisplay ? ` · ${orgDisplay}` : ''}
           </div>
         )}
 
@@ -393,6 +401,14 @@ export function LetterheadBack({ profile, pageUrl, userIsPro, t, hasResume }: La
     : themeTokens
   const tonal      = hasBrandColors ? cc.bg : themeTokens.tonal
   const avatarGrad = hasBrandColors ? cc.buttonBg : themeTokens.avatarGradient
+
+  const vcardCfg = getPersonaConfig(profile.persona).vcard
+  const titleDisplay = vcardCfg.titleSource === 'major'
+    ? (profile.student_info?.major ?? null)
+    : (profile.title ?? null)
+  const orgDisplay = vcardCfg.orgSource === 'university'
+    ? (profile.student_info?.university ?? null)
+    : (profile.company ?? null)
 
   const phones = (profile.phones?.length ?? 0) > 0
     ? (profile.phones ?? [])
@@ -499,7 +515,7 @@ export function LetterheadBack({ profile, pageUrl, userIsPro, t, hasResume }: La
               textOverflow: 'ellipsis',
             }}
           >
-            {profile.title || profile.company}
+            {titleDisplay || orgDisplay}
           </div>
         </div>
       </div>
