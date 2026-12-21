@@ -206,28 +206,16 @@ export function PhotoHeroFront({ profile, userIsPro, t, hasResume }: LayoutFaceP
           >
             {profile.full_name || profile.username}
           </h1>
-          {titleLine && (
+          {(titleLine || orgDisplay) && (
             <p
               style={{
-                color: 'rgba(255,255,255,0.85)',
-                fontSize: 14,
+                color: 'rgba(255,255,255,0.80)',
+                fontSize: 13,
                 marginTop: 3,
                 textShadow: '0 1px 3px rgba(0,0,0,0.35)',
               }}
             >
-              {titleLine}
-            </p>
-          )}
-          {orgDisplay && (
-            <p
-              style={{
-                color: 'rgba(255,255,255,0.75)',
-                fontSize: 12,
-                marginTop: 2,
-                textShadow: '0 1px 3px rgba(0,0,0,0.35)',
-              }}
-            >
-              {orgDisplay}
+              {[titleLine, orgDisplay].filter(Boolean).join(' · ')}
             </p>
           )}
         </div>
@@ -344,7 +332,7 @@ export function PhotoHeroBack({ profile, pageUrl, userIsPro, t, hasResume }: Lay
       </div>
 
       {/* ── Contact rows ── */}
-      <ContactRows profile={profile} pageUrl={pageUrl} t={brandT} maxRows={4} hideOverflowLink selectedFields={selectedFields} hasResume={hasResume} />
+      <ContactRows profile={profile} pageUrl={pageUrl} t={brandT} maxRows={showQR ? 4 : 6} hideOverflowLink selectedFields={selectedFields} hasResume={hasResume} />
 
       {/* Spacer pushes QR + save to bottom */}
       <div style={{ flex: 1 }} />

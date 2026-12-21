@@ -1,6 +1,7 @@
 import type { Metadata } from 'next'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
+import { createClient as createAdminClient } from '@supabase/supabase-js'
 import ProfileForm from '@/app/dashboard/ProfileForm'
 import DangerZone from '@/app/dashboard/edit/DangerZone'
 import { getResumeEntries } from '@/app/actions/resume'
@@ -39,7 +40,12 @@ export default async function EditPage() {
 
   let resumeSignedUrl: string | null = null
   if (profile.resume_url) {
-    const { data: signedData } = await supabase.storage
+    const admin = createAdminClient(
+      process.env.NEXT_PUBLIC_SUPABASE_URL!,
+      process.env.SUPABASE_SERVICE_ROLE_KEY!,
+      { auth: { autoRefreshToken: false, persistSession: false } },
+    )
+    const { data: signedData } = await admin.storage
       .from('resumes')
       .createSignedUrl(profile.resume_url, 3600)
     resumeSignedUrl = signedData?.signedUrl ?? null

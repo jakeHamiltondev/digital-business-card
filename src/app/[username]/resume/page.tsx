@@ -2,6 +2,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { createClient } from '@/lib/supabase/server'
+import { createClient as createAdminClient } from '@supabase/supabase-js'
 import type { Profile, ResumeEntry, ResumeEntryType } from '@/lib/types'
 import { Download } from 'lucide-react'
 
@@ -85,7 +86,12 @@ export default async function PublicResumePage({ params }: Props) {
   if (entries.length === 0) {
     // If they uploaded a PDF but haven't used the builder, redirect to the PDF directly
     if (profile.resume_url) {
-      const { data: signedData } = await supabase.storage
+      const admin = createAdminClient(
+        process.env.NEXT_PUBLIC_SUPABASE_URL!,
+        process.env.SUPABASE_SERVICE_ROLE_KEY!,
+        { auth: { autoRefreshToken: false, persistSession: false } },
+      )
+      const { data: signedData } = await admin.storage
         .from('resumes')
         .createSignedUrl(profile.resume_url, 3600)
       if (signedData?.signedUrl) {

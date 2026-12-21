@@ -191,35 +191,19 @@ export function BrandFrontFront({ profile, userIsPro, t, hasResume }: LayoutFace
         </p>
       )}
 
-      {/* Job title */}
-      {profile.title && (
+      {/* Job title · tagline */}
+      {(profile.title || tagline) && (
         <p
           style={{
             color: cc.text,
-            fontSize: 14,
-            fontWeight: 400,
-            opacity: 0.85,
+            fontSize: 13,
+            opacity: 0.78,
             marginTop: 6,
             textAlign: 'center',
             lineHeight: 1.3,
           }}
         >
-          {profile.title}
-        </p>
-      )}
-
-      {/* Tagline / department */}
-      {tagline && (
-        <p
-          style={{
-            color: cc.text,
-            fontSize: 13,
-            opacity: 0.7,
-            marginTop: 4,
-            textAlign: 'center',
-          }}
-        >
-          {tagline}
+          {[profile.title, tagline].filter(Boolean).join(' · ')}
         </p>
       )}
 
@@ -350,34 +334,19 @@ export function BrandFrontBack({ profile, pageUrl, userIsPro, t, hasResume }: La
           >
             {profile.full_name || profile.username}
           </p>
-          {profile.title && (
+          {(profile.title || orgName) && (
             <p
               style={{
                 color: cc.textMuted,
-                fontSize: 12,
+                fontSize: 11.5,
                 marginTop: 2,
-                display: '-webkit-box',
-                WebkitLineClamp: 2,
-                WebkitBoxOrient: 'vertical',
-                overflow: 'hidden',
                 lineHeight: 1.35,
-              }}
-            >
-              {profile.title}
-            </p>
-          )}
-          {orgName && (
-            <p
-              style={{
-                color: cc.textMuted,
-                fontSize: 11,
-                marginTop: 1,
                 whiteSpace: 'nowrap',
                 overflow: 'hidden',
                 textOverflow: 'ellipsis',
               }}
             >
-              {orgName}
+              {[profile.title, orgName].filter(Boolean).join(' · ')}
             </p>
           )}
         </div>
@@ -390,7 +359,7 @@ export function BrandFrontBack({ profile, pageUrl, userIsPro, t, hasResume }: La
 
       {/* ── Contact rows (max 3 keeps layout on-card without scrolling) ── */}
       <div style={{ marginTop: 10 }}>
-        <ContactRows profile={profile} pageUrl={pageUrl} t={brandT} maxRows={3} hideOverflowLink selectedFields={selectedFields} hasResume={hasResume} />
+        <ContactRows profile={profile} pageUrl={pageUrl} t={brandT} maxRows={showQR ? 4 : 6} hideOverflowLink selectedFields={selectedFields} hasResume={hasResume} />
       </div>
 
       {/* Spacer pushes QR + save to bottom */}
