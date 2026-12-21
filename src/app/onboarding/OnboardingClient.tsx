@@ -119,6 +119,7 @@ export default function OnboardingClient({
   const [instagram, setInstagram] = useState('')
   const [github, setGithub] = useState('')
   const [tiktok, setTiktok] = useState('')
+  const [showMoreLinks, setShowMoreLinks] = useState(false)
   const [theme, setTheme] = useState('midnight')
   const [avatarUrl, setAvatarUrl] = useState<string | null>(existingAvatarUrl ?? initialAvatarUrl)
   const [isSaving, setIsSaving] = useState(false)
@@ -636,44 +637,66 @@ export default function OnboardingClient({
                   />
                 </section>
 
-                {/* Website */}
+                {/* Links */}
                 <section className="space-y-4">
-                  <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-                    Website
-                  </h2>
-                  <input
-                    type="url"
-                    value={website}
-                    onChange={(e) => setWebsite(e.target.value)}
-                    placeholder="https://yoursite.com"
-                    className={inputClass}
-                  />
-                </section>
-
-                {/* Social links */}
-                <section className="space-y-4">
-                  <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
-                    Social Links
-                  </h2>
+                  <div>
+                    <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
+                      Links
+                    </h2>
+                    <p className="mt-1 text-xs text-zinc-400 dark:text-zinc-500">
+                      Optional — you can add these later.
+                    </p>
+                  </div>
                   <div className="space-y-4">
-                    {[
-                      { label: 'LinkedIn', value: linkedin, set: setLinkedin, placeholder: 'https://linkedin.com/in/username' },
-                      { label: 'Twitter / X', value: twitter, set: setTwitter, placeholder: 'https://x.com/username' },
-                      { label: 'Instagram', value: instagram, set: setInstagram, placeholder: 'https://instagram.com/username' },
-                      { label: 'GitHub', value: github, set: setGithub, placeholder: 'https://github.com/username' },
-                      { label: 'TikTok', value: tiktok, set: setTiktok, placeholder: 'https://tiktok.com/@username' },
-                    ].map(({ label, value, set, placeholder }) => (
-                      <div key={label}>
-                        <label className={labelClass}>{label}</label>
-                        <input
-                          type="url"
-                          value={value}
-                          onChange={(e) => set(e.target.value)}
-                          placeholder={placeholder}
-                          className={inputClass}
-                        />
-                      </div>
-                    ))}
+                    <div>
+                      <label className={labelClass}>Website</label>
+                      <input
+                        type="url"
+                        value={website}
+                        onChange={(e) => setWebsite(e.target.value)}
+                        placeholder="https://yoursite.com"
+                        className={inputClass}
+                      />
+                    </div>
+                    <div>
+                      <label className={labelClass}>LinkedIn</label>
+                      <input
+                        type="url"
+                        value={linkedin}
+                        onChange={(e) => setLinkedin(e.target.value)}
+                        placeholder="https://linkedin.com/in/username"
+                        className={inputClass}
+                      />
+                    </div>
+                    {(showMoreLinks || twitter || instagram || github || tiktok) ? (
+                      <>
+                        {[
+                          { label: 'Twitter / X', value: twitter, set: setTwitter, placeholder: 'https://x.com/username' },
+                          { label: 'Instagram', value: instagram, set: setInstagram, placeholder: 'https://instagram.com/username' },
+                          { label: 'GitHub', value: github, set: setGithub, placeholder: 'https://github.com/username' },
+                          { label: 'TikTok', value: tiktok, set: setTiktok, placeholder: 'https://tiktok.com/@username' },
+                        ].map(({ label, value, set, placeholder }) => (
+                          <div key={label}>
+                            <label className={labelClass}>{label}</label>
+                            <input
+                              type="url"
+                              value={value}
+                              onChange={(e) => set(e.target.value)}
+                              placeholder={placeholder}
+                              className={inputClass}
+                            />
+                          </div>
+                        ))}
+                      </>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setShowMoreLinks(true)}
+                        className="text-sm font-medium text-zinc-500 hover:text-zinc-700 dark:text-zinc-400 dark:hover:text-zinc-200"
+                      >
+                        + Add more links
+                      </button>
+                    )}
                   </div>
                 </section>
 

@@ -28,9 +28,29 @@ export async function deleteAccount(): Promise<{ error: string }> {
   const { error: e2 } = await admin.from('saved_cards').delete().eq('user_id', user.id)
   if (e2) return { error: `Step 2 (saved_cards by user) failed: ${e2.message}` }
 
-  // Step 3: Delete avatar from storage
-  const { error: e3 } = await admin.storage.from('avatars').remove([`${user.id}/avatar.jpg`])
-  if (e3) console.warn('Avatar removal non-fatal error:', e3.message)
+  // Step 3: Fetch profile data needed for storage cleanup
+  const { data: profile } = await admin
+    .from('profiles')
+    .select('resume_url')
+    .eq('id', user.id)
+    .single()
+
+  // Step 3a: Remove all files in avatars/{user_id}/
+  const { data: avatarFiles } = await admin.storage.from('avatars').list(user.id)
+  if (avatarFiles && avatarFiles.length > 0) {
+    const paths = avatarFiles.map((f) => `${user.id}/${f.name}`)
+    const { error: avatarErr } = await admin.storage.from('avatars').remove(paths)
+    if (avatarErr) console.warn('Avatar removal non-fatal error:', avatarErr.message)
+  }
+
+  // Step 3b: Remove resume from resumes bucket
+  if (profile?.resume_url) {
+    const resumePath = profile.resume_url.split('/resumes/').pop()
+    if (resumePath) {
+      const { error: resumeErr } = await admin.storage.from('resumes').remove([resumePath])
+      if (resumeErr) console.warn('Resume removal non-fatal error:', resumeErr.message)
+    }
+  }
 
   // Step 4: Delete profile row
   const { error: e4 } = await admin.from('profiles').delete().eq('id', user.id)
