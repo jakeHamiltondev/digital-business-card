@@ -412,7 +412,7 @@ export function BrandFrontBack({ profile, pageUrl, userIsPro, t, hasResume }: La
             fontSize: 9,
             color: cc.textMuted,
             textAlign: 'center',
-            marginTop: 8,
+            marginTop: 'auto',
             opacity: 0.5,
             letterSpacing: '0.04em',
           }}

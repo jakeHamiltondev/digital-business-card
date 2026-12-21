@@ -574,10 +574,10 @@ export function LetterheadBack({ profile, pageUrl, userIsPro, t, hasResume }: La
       </div>
 
       {/* ── QR area — pushed to bottom ── */}
+      <div style={{ flex: 1 }} />
       {showQR && (
         <div
           style={{
-            marginTop: 'auto',
             display: 'flex',
             alignItems: 'center',
             gap: 12,
@@ -601,7 +601,7 @@ export function LetterheadBack({ profile, pageUrl, userIsPro, t, hasResume }: La
           textAlign: 'center',
           fontSize: 10,
           color: cc.textMuted,
-          marginTop: 10,
+          marginTop: 'auto',
           letterSpacing: '0.04em',
         }}
       >

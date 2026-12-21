@@ -14,7 +14,7 @@ const freeFeatures = [
   '1 digital business card',
   'QR code + shareable link',
   '5 card themes',
-  'Save contacts to My Cards',
+  'Save contacts',
   'vCard download',
 ]
 

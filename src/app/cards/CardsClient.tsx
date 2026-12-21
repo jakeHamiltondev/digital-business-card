@@ -162,7 +162,7 @@ export default function CardsClient({
           No saved cards yet
         </p>
         <p className="mt-1 max-w-xs text-sm text-zinc-500 dark:text-zinc-400">
-          When you visit someone&apos;s Linkfol card, tap <strong>Save Card</strong> to add them
+          When you visit someone&apos;s Linkfol card, tap <strong>Save to Contacts</strong> to add them
           here.
         </p>
       </div>

@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { after } from 'next/server'
 import { headers } from 'next/headers'
-import { ArrowLeft } from 'lucide-react'
+import { ArrowLeft, Pencil } from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
 import { createAnonClient } from '@/lib/supabase/anon'
 import BusinessCard from '@/components/BusinessCard'
@@ -218,7 +218,7 @@ export default async function UserCardPage({ params, searchParams }: Props) {
           className="absolute left-4 top-4 flex items-center gap-1.5 text-sm font-medium text-zinc-400 transition-colors hover:text-zinc-200"
         >
           <ArrowLeft className="h-4 w-4" />
-          Back
+          Back to My Card
         </Link>
       )}
       {isLoggedInViewer && (
@@ -227,13 +227,21 @@ export default async function UserCardPage({ params, searchParams }: Props) {
             href="/cards"
             className="text-sm text-zinc-400 transition-colors hover:text-zinc-700 dark:hover:text-zinc-200"
           >
-            ← Back to My Cards
+            ← Back to Contacts
           </Link>
         </div>
       )}
       <BusinessCard profile={profile} pageUrl={pageUrl} theme={profile.theme ?? 'midnight'} hasResume={hasResume} />
       <div className="mx-auto mt-4 w-full max-w-sm">
-        {isLoggedInViewer ? (
+        {isOwnCard ? (
+          <Link
+            href="/edit"
+            className="flex w-full items-center justify-center gap-2 rounded-xl border border-zinc-200 bg-white px-4 py-3 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-50 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
+          >
+            <Pencil className="h-4 w-4" />
+            Edit card
+          </Link>
+        ) : isLoggedInViewer ? (
           <SaveCardButton profileId={profile.id} initialSaved={initialSaved} />
         ) : !user ? (
           <div className="flex flex-col gap-3">

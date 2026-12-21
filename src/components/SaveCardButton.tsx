@@ -23,7 +23,7 @@ export default function SaveCardButton({
       return (
         <div className="flex flex-col gap-2">
           <div className="flex w-full items-center justify-center gap-3 rounded-xl border border-zinc-200 bg-white px-4 py-3 text-sm font-medium text-zinc-700 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300">
-            <span>Remove from My Cards?</span>
+            <span>Remove from Contacts?</span>
             <button
               onClick={() => {
                 startTransition(async () => {
@@ -89,7 +89,7 @@ export default function SaveCardButton({
         className="flex w-full items-center justify-center gap-2 rounded-xl border border-zinc-200 bg-white px-4 py-3 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-50 disabled:opacity-60 dark:border-zinc-800 dark:bg-zinc-900 dark:text-zinc-300 dark:hover:bg-zinc-800"
       >
         <Bookmark className="h-4 w-4" fill="none" />
-        Save Card
+        Save to Contacts
       </button>
       {errorMsg && (
         <p className="text-center text-xs text-red-600 dark:text-red-400">{errorMsg}</p>
