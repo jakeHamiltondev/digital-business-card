@@ -1347,17 +1347,19 @@ export default function ProfileForm({
               {saveError && (
                 <p className="text-sm text-red-600 dark:text-red-400">{saveError}</p>
               )}
-              <button
-                type="submit"
-                disabled={isSaving || saveSuccess || (() => {
-                  if (!cardBackFields) return false
-                  const qrOn = cardBackFields.includes('qr')
-                  return cardBackFields.filter(id => id !== 'qr').length > (qrOn ? 4 : 6)
-                })()}
-                className="rounded-lg bg-zinc-900 px-4 py-1.5 text-sm font-medium text-white transition-colors hover:bg-zinc-700 disabled:opacity-50 dark:bg-zinc-50 dark:text-zinc-900 dark:hover:bg-zinc-200"
-              >
-                {saveSuccess ? 'Saved ✓' : isSaving ? 'Saving…' : 'Save'}
-              </button>
+              {!saveSuccess && (
+                <button
+                  type="submit"
+                  disabled={isSaving || (() => {
+                    if (!cardBackFields) return false
+                    const qrOn = cardBackFields.includes('qr')
+                    return cardBackFields.filter(id => id !== 'qr').length > (qrOn ? 4 : 6)
+                  })()}
+                  className="rounded-lg bg-zinc-900 px-4 py-1.5 text-sm font-medium text-white transition-colors hover:bg-zinc-700 disabled:opacity-50 dark:bg-zinc-50 dark:text-zinc-900 dark:hover:bg-zinc-200"
+                >
+                  {isSaving ? 'Saving…' : 'Save'}
+                </button>
+              )}
             </div>
           </div>
         </div>

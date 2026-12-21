@@ -94,8 +94,8 @@ export function BrandFrontFront({ profile, userIsPro, t, hasResume }: LayoutFace
   return (
     <div
       style={{
-        position: 'absolute',
-        inset: 0,
+        width: 280,
+        minHeight: 420,
         borderRadius: 18,
         overflow: 'hidden',
         background: `radial-gradient(ellipse at 50% 40%, rgba(${hexToRgb(cc.buttonBg)}, ${isDark ? 0.18 : 0.12}) 0%, ${cc.bg} 65%)`,
@@ -303,8 +303,8 @@ export function BrandFrontBack({ profile, pageUrl, userIsPro, t, hasResume }: La
   return (
     <div
       style={{
-        position: 'absolute',
-        inset: 0,
+        width: 280,
+        minHeight: 420,
         borderRadius: 18,
         overflow: 'hidden',
         background: `radial-gradient(ellipse at 50% 15%, rgba(${hexToRgb(cc.buttonBg)}, ${isDark ? 0.12 : 0.08}) 0%, ${cc.bg} 55%)`,

@@ -3,7 +3,7 @@
 // Layout C — Executive Classic
 // Paper-like, serif typography, theme-driven color palette. No photo.
 
-import { Cormorant_Garamond } from 'next/font/google'
+import localFont from 'next/font/local'
 import { QRCodeSVG } from 'qrcode.react'
 import type { LayoutFaceProps } from '../types'
 import { getPersonaConfig } from '@/lib/persona-config'
@@ -11,11 +11,14 @@ import { generateCardColors, getContrastColor, type CardColorTokens } from '@/li
 import { getThemeCardColors } from '@/lib/themes'
 import SaveContactButton from '../shared/SaveContactButton'
 
-// Cormorant Garamond — loaded at module level per next/font requirements
-const cormorant = Cormorant_Garamond({
-  subsets: ['latin'],
-  weight: ['500', '600'],
-  style: ['normal', 'italic'],
+// Cormorant Garamond — local fonts so builds never depend on Google Fonts network
+const cormorant = localFont({
+  src: [
+    { path: '../../../fonts/cormorant-garamond-500.woff2', weight: '500', style: 'normal' },
+    { path: '../../../fonts/cormorant-garamond-600.woff2', weight: '600', style: 'normal' },
+    { path: '../../../fonts/cormorant-garamond-500-italic.woff2', weight: '500', style: 'italic' },
+    { path: '../../../fonts/cormorant-garamond-600-italic.woff2', weight: '600', style: 'italic' },
+  ],
   display: 'swap',
 })
 
@@ -89,8 +92,8 @@ export function ExecutiveFront({ profile, userIsPro, hasResume }: LayoutFaceProp
   return (
     <div
       style={{
-        position: 'absolute',
-        inset: 0,
+        width: 280,
+        minHeight: 420,
         borderRadius: 18,
         overflow: 'hidden',
         background: cc.bg,
@@ -317,8 +320,8 @@ export function ExecutiveBack({ profile, pageUrl, userIsPro, hasResume }: Layout
   return (
     <div
       style={{
-        position: 'absolute',
-        inset: 0,
+        width: 280,
+        minHeight: 420,
         borderRadius: 18,
         overflow: 'hidden',
         background: cc.bg,

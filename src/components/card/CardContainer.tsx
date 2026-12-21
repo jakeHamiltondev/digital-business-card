@@ -57,10 +57,9 @@ export default function CardContainer({
       onClick={handleFlip}
     >
       <div
-        className="relative"
         style={{
+          display: 'grid',
           width: 280,
-          height: 420,
           transformStyle: 'preserve-3d',
           WebkitTransformStyle: 'preserve-3d',
           transform: isFlipped ? 'rotateY(180deg)' : 'rotateY(0deg)',
@@ -69,8 +68,8 @@ export default function CardContainer({
       >
         <div
           style={{
-            position: 'absolute',
-            inset: 0,
+            gridRow: '1 / 2',
+            gridColumn: '1 / 2',
             transformStyle: 'preserve-3d',
             WebkitTransformStyle: 'preserve-3d',
             opacity: hideFront ? 0 : 1,
@@ -84,13 +83,22 @@ export default function CardContainer({
             hasResume={hasResume}
           />
         </div>
-        <CardBack
-          profile={profile}
-          pageUrl={pageUrl}
-          userIsPro={userIsPro}
-          t={t}
-          hasResume={hasResume}
-        />
+        <div
+          style={{
+            gridRow: '1 / 2',
+            gridColumn: '1 / 2',
+            transformStyle: 'preserve-3d',
+            WebkitTransformStyle: 'preserve-3d',
+          }}
+        >
+          <CardBack
+            profile={profile}
+            pageUrl={pageUrl}
+            userIsPro={userIsPro}
+            t={t}
+            hasResume={hasResume}
+          />
+        </div>
       </div>
     </div>
   )

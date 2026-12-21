@@ -188,8 +188,8 @@ export function LetterheadFront({ profile, pageUrl, userIsPro, t, hasResume }: L
   return (
     <div
       style={{
-        position: 'absolute',
-        inset: 0,
+        width: 280,
+        minHeight: 420,
         borderRadius: 18,
         overflow: 'hidden',
         background: cc.bg,
@@ -447,8 +447,8 @@ export function LetterheadBack({ profile, pageUrl, userIsPro, t, hasResume }: La
   return (
     <div
       style={{
-        position: 'absolute',
-        inset: 0,
+        width: 280,
+        minHeight: 420,
         borderRadius: 18,
         overflow: 'hidden',
         background: cc.bg,

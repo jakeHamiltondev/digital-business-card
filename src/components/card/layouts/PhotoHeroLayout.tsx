@@ -96,8 +96,8 @@ export function PhotoHeroFront({ profile, userIsPro, t, hasResume }: LayoutFaceP
   return (
     <div
       style={{
-        position: 'absolute',
-        inset: 0,
+        width: 280,
+        minHeight: 420,
         borderRadius: 18,
         overflow: 'hidden',
         background: cc.bg,
@@ -304,8 +304,8 @@ export function PhotoHeroBack({ profile, pageUrl, userIsPro, t, hasResume }: Lay
   return (
     <div
       style={{
-        position: 'absolute',
-        inset: 0,
+        width: 280,
+        minHeight: 420,
         borderRadius: 18,
         overflow: 'hidden',
         background: cc.bg,
