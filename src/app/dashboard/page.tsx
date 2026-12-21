@@ -5,7 +5,17 @@ import { createClient } from '@/lib/supabase/server'
 import QRCodeBlock from '@/components/QRCodeBlock'
 import BusinessCard from '@/components/BusinessCard'
 import UpgradeToast from '@/components/UpgradeToast'
+import { getProfileCompleteness } from '@/lib/profile-completeness'
 import type { Profile } from '@/lib/types'
+
+function formatMissingBanner(labels: string[]): string {
+  const lower = labels.map((l) => l.toLowerCase())
+  if (lower.length === 1) return `Add your ${lower[0]} to finish your card.`
+  if (lower.length === 2) return `Add your ${lower[0]} and ${lower[1]} to finish your card.`
+  const last = lower[lower.length - 1]
+  const rest = lower.slice(0, -1)
+  return `Add your ${rest.join(', ')}, and ${last} to finish your card.`
+}
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000'
 
@@ -57,8 +67,7 @@ export default async function DashboardPage(props: {
 
   const cardUrl = profile ? `${siteUrl}/${profile.username}` : null
   const qrUrl = cardUrl ? `${cardUrl}?qr=1` : null
-  const hasContact = !!(profile?.email || profile?.phones?.length || profile?.website)
-  const isIncomplete = profile && (!profile.full_name || !profile.title || !hasContact)
+  const { missingRequired } = profile ? getProfileCompleteness(profile) : { missingRequired: [] }
   const hasResume = (resumeCount ?? 0) > 0 || !!profile?.resume_url
 
   return (
@@ -66,10 +75,10 @@ export default async function DashboardPage(props: {
       <main className="mx-auto max-w-3xl space-y-8 px-4 py-10 pb-24 md:pb-10">
         <UpgradeToast show={showUpgradeSuccess} />
 
-        {isIncomplete && (
+        {missingRequired.length > 0 && (
           <div className="rounded-xl border border-amber-200 bg-amber-50 px-5 py-4 dark:border-amber-800 dark:bg-amber-950">
             <p className="text-sm text-amber-800 dark:text-amber-200">
-              Complete your profile to get the most out of Linkfol.{' '}
+              {formatMissingBanner(missingRequired.map((f) => f.label))}{' '}
               <Link
                 href="/edit"
                 className="font-medium underline underline-offset-2 hover:no-underline"

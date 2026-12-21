@@ -1,6 +1,6 @@
 'use client'
 
-import { useRef, useState } from 'react'
+import { useRef, useState, useEffect } from 'react'
 import { X, Plus, Lock, Mail, Phone, Globe, MapPin, QrCode, FileText } from 'lucide-react'
 import ProfileTabs from '@/components/ProfileTabs'
 import type { TabId } from '@/components/ProfileTabs'
@@ -12,6 +12,7 @@ import ResumeUploadSection from '@/app/dashboard/resume/ResumeUploadSection'
 import { themes } from '@/lib/themes'
 import { isPro } from '@/lib/subscription'
 import { PERSONA_CONFIG, FIELD_DEFS, UNIVERSAL_EDITOR_SECTIONS, PRO_EDITOR_SECTION } from '@/lib/persona-config'
+import { getProfileCompleteness } from '@/lib/profile-completeness'
 import type { EditorSectionDef, FieldKey } from '@/lib/persona-config'
 import { createClient } from '@/lib/supabase/client'
 import { removeBackground } from '@imgly/background-removal'
@@ -605,6 +606,26 @@ export default function ProfileForm({
 
   const [activeTab, setActiveTab] = useState<TabId>('basic')
 
+  // Optional tip
+  const { missingOptional } = getProfileCompleteness(profile)
+  const [tipDismissed, setTipDismissed] = useState(false)
+  useEffect(() => {
+    try {
+      setTipDismissed(localStorage.getItem('linkfol-edit-tip-dismissed') === '1')
+    } catch {
+      // ignore
+    }
+  }, [])
+
+  function dismissTip() {
+    setTipDismissed(true)
+    try {
+      localStorage.setItem('linkfol-edit-tip-dismissed', '1')
+    } catch {
+      // ignore
+    }
+  }
+
   // ── Helpers ────────────────────────────────────────────────────────────────
 
   function updateStudentInfo<K extends keyof StudentInfo>(key: K, val: string) {
@@ -873,6 +894,34 @@ export default function ProfileForm({
 
   return (
     <div className="space-y-6">
+      {missingOptional.length > 0 && !tipDismissed && (
+        <div className="flex items-center gap-3 rounded-lg border border-zinc-200 bg-zinc-50 px-4 py-3 text-sm dark:border-zinc-700 dark:bg-zinc-800/50">
+          <span className="flex-1 text-zinc-500 dark:text-zinc-400">
+            Make your card stand out — add:{' '}
+            {missingOptional.map((f, i) => (
+              <span key={f.label}>
+                {i > 0 && <span className="mx-1 text-zinc-300 dark:text-zinc-600">·</span>}
+                <button
+                  type="button"
+                  onClick={() => setActiveTab(f.tab)}
+                  className="font-medium text-zinc-700 underline underline-offset-2 hover:no-underline dark:text-zinc-300"
+                >
+                  {f.label}
+                </button>
+              </span>
+            ))}
+          </span>
+          <button
+            type="button"
+            onClick={dismissTip}
+            className="shrink-0 text-zinc-400 transition-colors hover:text-zinc-600 dark:hover:text-zinc-300"
+            aria-label="Dismiss tip"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+      )}
+
       <ProfileTabs activeTab={activeTab} onTabChange={setActiveTab} />
 
     <form onSubmit={handleSubmit} className="">
