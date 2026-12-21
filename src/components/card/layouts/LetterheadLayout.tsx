@@ -302,7 +302,7 @@ export function LetterheadFront({ profile, pageUrl, userIsPro, t, hasResume }: L
               marginTop: 3,
             }}
           >
-            {titleDisplay}{orgDisplay ? ` · ${orgDisplay}` : ''}
+            {[titleDisplay, orgDisplay].filter(Boolean).join(' · ')}
           </div>
         )}
 
@@ -444,6 +444,10 @@ export function LetterheadBack({ profile, pageUrl, userIsPro, t, hasResume }: La
   if (hasResume && (!selectedFields || selectedFields.includes('resume')))
     contactRows.push({ id: 'resume', icon: <FileText width={16} height={16} />, value: 'View Resume', href: `/${profile.username}/resume` })
 
+  // Enforce layout limit: max 4 with QR on, 6 without (trims legacy over-limit data)
+  const maxContact = showQR ? 4 : 6
+  const cappedRows = contactRows.slice(0, maxContact)
+
   return (
     <div
       style={{
@@ -522,8 +526,8 @@ export function LetterheadBack({ profile, pageUrl, userIsPro, t, hasResume }: La
 
       {/* ── Contact rows ── */}
       <div style={{ marginTop: 4 }}>
-        {contactRows.map((row, i) => {
-          const isLast = i === contactRows.length - 1
+        {cappedRows.map((row, i) => {
+          const isLast = i === cappedRows.length - 1
           const rowStyle: React.CSSProperties = {
             display: 'flex',
             alignItems: 'center',

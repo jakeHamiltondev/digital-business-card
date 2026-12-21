@@ -317,6 +317,9 @@ export function ExecutiveBack({ profile, pageUrl, userIsPro, hasResume }: Layout
   if (profile.website && (!selectedFields || selectedFields.includes('website')))
     contactItems.push(profile.website.replace(/^https?:\/\//, ''))
 
+  // Enforce layout limit: max 4 with QR on, 6 without (trims legacy over-limit data)
+  const cappedItems = contactItems.slice(0, showQR ? 4 : 6)
+
   return (
     <div
       style={{
@@ -385,7 +388,7 @@ export function ExecutiveBack({ profile, pageUrl, userIsPro, hasResume }: Layout
       </div>
 
       {/* ── Middle: contact rows ── */}
-      {(contactItems.length > 0 || (hasResume && (!selectedFields || selectedFields.includes('resume')))) && (
+      {(cappedItems.length > 0 || (hasResume && (!selectedFields || selectedFields.includes('resume')))) && (
         <div
           style={{
             marginTop: 20,
@@ -396,7 +399,7 @@ export function ExecutiveBack({ profile, pageUrl, userIsPro, hasResume }: Layout
             width: '100%',
           }}
         >
-          {contactItems.map((item, i) => (
+          {cappedItems.map((item, i) => (
             <p
               key={i}
               style={{

@@ -1372,6 +1372,7 @@ export default function ProfileForm({
           resumeUrl={profile.resume_url ?? null}
           signedUrl={resumeSignedUrl ?? null}
           canAccessBuilder={canAccessBuilder}
+          resumeFilename={profile.resume_filename ?? null}
         />
         {canAccessBuilder ? (
           <section className="space-y-4">

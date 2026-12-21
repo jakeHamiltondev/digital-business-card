@@ -89,6 +89,18 @@ export async function saveOnboardingProfile(data: {
   const phoneDigits = data.phone ? data.phone.replace(/\D/g, '') || null : null
   const phones: PhoneEntry[] = phoneDigits ? [{ type: 'mobile', number: phoneDigits }] : []
 
+  // Build card_back_fields: QR on, max 4 contact fields (priority: email, phone, linkedin, website, then others)
+  const backFieldCandidates: string[] = []
+  if (data.email.trim()) backFieldCandidates.push('email')
+  if (phoneDigits) backFieldCandidates.push('phone')
+  if (data.linkedin.trim()) backFieldCandidates.push('linkedin')
+  if (data.website.trim()) backFieldCandidates.push('website')
+  if (data.twitter.trim()) backFieldCandidates.push('twitter')
+  if (data.instagram.trim()) backFieldCandidates.push('instagram')
+  if (data.github.trim()) backFieldCandidates.push('github')
+  if (data.tiktok.trim()) backFieldCandidates.push('tiktok')
+  const card_back_fields = [...backFieldCandidates.slice(0, 4), 'qr']
+
   const student_info: StudentInfo | null =
     data.persona === 'student'
       ? {
@@ -119,6 +131,7 @@ export async function saveOnboardingProfile(data: {
       theme: data.theme || 'midnight',
       student_info,
       recruiter_info,
+      card_back_fields,
       updated_at: new Date().toISOString(),
     })
     .eq('id', user.id)

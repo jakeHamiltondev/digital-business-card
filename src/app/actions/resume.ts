@@ -71,7 +71,7 @@ export async function uploadResume(formData: FormData): Promise<{ error: string 
 
   const { error: dbError } = await supabase
     .from('profiles')
-    .update({ resume_url: path })
+    .update({ resume_url: path, resume_filename: file.name })
     .eq('id', user.id)
 
   if (dbError) return { error: dbError.message }
@@ -98,7 +98,7 @@ export async function deleteResume(): Promise<{ error: string | null }> {
 
   const { error } = await supabase
     .from('profiles')
-    .update({ resume_url: null })
+    .update({ resume_url: null, resume_filename: null })
     .eq('id', user.id)
 
   if (error) return { error: error.message }

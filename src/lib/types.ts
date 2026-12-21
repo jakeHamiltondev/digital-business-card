@@ -84,8 +84,10 @@ export type Profile = {
   // Card front identity display — which branding elements to show (Pro only, Brand Front / Executive)
   // Optional: defaults to 'both' for backward compat with existing rows
   front_identity_display?: FrontIdentityDisplay
-  // Uploaded resume PDF — Supabase Storage path, not a signed URL
+  // Uploaded resume — Supabase Storage path, not a signed URL
   resume_url: string | null
+  // Original filename from the user's upload (e.g. "Jake_Resume.docx")
+  resume_filename: string | null
 }
 
 export type ResumeEntryType = 'experience' | 'education' | 'skill' | 'project' | 'certification'

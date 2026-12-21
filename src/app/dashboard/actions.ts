@@ -69,6 +69,17 @@ export async function updateProfile(data: {
     .single()
   const userIsPro = currentProfile ? isPro(currentProfile as Profile) : false
 
+  // Trim card_back_fields to the limit: max 4 contact fields with QR on, 6 without
+  let card_back_fields = data.card_back_fields
+  if (card_back_fields !== null) {
+    const qrOn = card_back_fields.includes('qr')
+    const maxContact = qrOn ? 4 : 6
+    const contactFields = card_back_fields.filter(f => f !== 'qr')
+    if (contactFields.length > maxContact) {
+      card_back_fields = [...contactFields.slice(0, maxContact), ...(qrOn ? ['qr'] : [])]
+    }
+  }
+
   const payload: Record<string, unknown> = {
     username,
     persona: data.persona,
@@ -87,7 +98,7 @@ export async function updateProfile(data: {
     location: data.location,
     student_info: data.student_info,
     recruiter_info: data.recruiter_info,
-    card_back_fields: data.card_back_fields,
+    card_back_fields,
     front_identity_display: data.front_identity_display,
     updated_at: new Date().toISOString(),
   }

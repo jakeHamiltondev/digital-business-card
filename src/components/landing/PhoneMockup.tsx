@@ -40,6 +40,7 @@ const BASE: Omit<Profile, 'username' | 'full_name' | 'title' | 'company' | 'bio'
   card_back_fields: null,
   front_identity_display: 'both',
   resume_url: null,
+  resume_filename: null,
 }
 
 const studentProfile: Profile = {

@@ -856,6 +856,7 @@ export default function OnboardingClient({
                     card_layout: null,
                     card_back_fields: null,
                     resume_url: null,
+                    resume_filename: null,
                   } satisfies Profile}
                   pageUrl="/preview"
                   theme={theme}

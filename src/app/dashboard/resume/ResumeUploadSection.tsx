@@ -9,11 +9,17 @@ export default function ResumeUploadSection({
   resumeUrl,
   signedUrl,
   canAccessBuilder,
+  resumeFilename,
 }: {
   resumeUrl: string | null
   signedUrl: string | null
   canAccessBuilder: boolean
+  resumeFilename?: string | null
 }) {
+  // Derive file type from storage path (e.g. "{uid}/resume.docx")
+  const fileExt = resumeUrl?.split('.').pop()?.toLowerCase() ?? 'pdf'
+  const isDocx = fileExt === 'docx' || fileExt === 'doc'
+  const displayName = resumeFilename ?? `resume.${fileExt}`
   const router = useRouter()
   const inputRef = useRef<HTMLInputElement>(null)
   const [error, setError] = useState<string | null>(null)
@@ -112,7 +118,7 @@ export default function ResumeUploadSection({
         <div className="flex items-center gap-3 rounded-xl border border-zinc-200 bg-white px-4 py-3 dark:border-zinc-700 dark:bg-zinc-800/50">
           <FileText className="h-4 w-4 shrink-0 text-zinc-400" />
           <span className="flex-1 truncate text-sm text-zinc-700 dark:text-zinc-300">
-            resume.pdf
+            {displayName}
           </span>
           {signedUrl && (
             <a
@@ -121,8 +127,8 @@ export default function ResumeUploadSection({
               rel="noopener noreferrer"
               className="flex items-center gap-1 text-xs font-medium text-zinc-500 transition-colors hover:text-zinc-900 dark:hover:text-zinc-100"
             >
-              <ExternalLink className="h-3.5 w-3.5" />
-              View
+              {isDocx ? <FileDown className="h-3.5 w-3.5" /> : <ExternalLink className="h-3.5 w-3.5" />}
+              {isDocx ? 'Download' : 'View'}
             </a>
           )}
           {canAccessBuilder && (
