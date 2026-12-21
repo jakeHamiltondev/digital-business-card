@@ -59,7 +59,7 @@ function MicrosoftIcon({ className }: { className?: string }) {
 
 function SignInButtons({ next }: { next?: string }) {
   return (
-    <div className="flex w-full max-w-sm flex-col gap-3">
+    <div className="flex w-full max-w-md flex-col gap-3">
       <div className="flex flex-col gap-3 sm:flex-row">
         <form action={signInWithGoogle} className="flex-1">
           {next && <input type="hidden" name="next" value={next} />}
@@ -89,7 +89,7 @@ function SignInButtons({ next }: { next?: string }) {
 
 function SignInButtonsDark({ next }: { next?: string }) {
   return (
-    <div className="flex w-full max-w-sm flex-col gap-3">
+    <div className="flex w-full max-w-md flex-col gap-3">
       <div className="flex flex-col gap-3 sm:flex-row">
         <form action={signInWithGoogle} className="flex-1">
           {next && <input type="hidden" name="next" value={next} />}

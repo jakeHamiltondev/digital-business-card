@@ -78,10 +78,8 @@ export default function EmailOtpFlow({ next, save, variant = 'light', emailInput
     if (verifyError) {
       setLoading(false)
       const msg = verifyError.message.toLowerCase()
-      if (msg.includes('expired')) {
-        setError('Code expired — tap Resend to get a new one.')
-      } else if (msg.includes('invalid') || msg.includes('wrong')) {
-        setError('Incorrect code. Check your email and try again.')
+      if (msg.includes('expired') || msg.includes('invalid') || msg.includes('wrong')) {
+        setError("That code didn't work. Check it and try again, or tap Resend for a new one.")
       } else if (msg.includes('rate') || msg.includes('too many')) {
         setError('Too many attempts. Please wait a moment and try again.')
       } else {
