@@ -5,7 +5,9 @@ import { useRouter } from 'next/navigation'
 import { Briefcase, GraduationCap, Users } from 'lucide-react'
 import LinkfolLogo from '@/components/LinkfolLogo'
 import AvatarUpload from '@/components/AvatarUpload'
-import { themes, getTheme } from '@/lib/themes'
+import { themes, getThemeCardColors } from '@/lib/themes'
+import BusinessCard from '@/components/BusinessCard'
+import type { Profile } from '@/lib/types'
 import { PERSONA_CONFIG, FIELD_DEFS } from '@/lib/persona-config'
 import type { OnboardingFieldConfig } from '@/lib/persona-config'
 import type { Persona } from '@/lib/types'
@@ -43,96 +45,6 @@ const PERSONA_ICONS: Record<Persona, React.FC<{ className?: string }>> = {
 }
 
 const PERSONAS: Persona[] = ['professional', 'student', 'recruiter']
-
-// ── Card mini preview ─────────────────────────────────────────────────────────
-
-function CardMiniPreview({
-  fullName,
-  subtitle,
-  email,
-  avatarUrl,
-  theme: themeId,
-}: {
-  fullName: string
-  subtitle: string
-  email: string
-  avatarUrl: string | null
-  theme: string
-}) {
-  const t = getTheme(themeId)
-  const initial = fullName?.trim().charAt(0).toUpperCase() || '?'
-
-  return (
-    <div
-      className="w-full border px-6 py-8"
-      style={{
-        background: t.colors.background,
-        borderColor: t.colors.border,
-        borderRadius: t.style.borderRadius,
-        boxShadow: t.style.shadow,
-      }}
-    >
-      <div className="flex flex-col items-center text-center">
-        {avatarUrl ? (
-          <img
-            src={avatarUrl}
-            alt={fullName || 'Preview'}
-            className="h-20 w-20 rounded-full object-cover object-center"
-            style={{ boxShadow: `0 0 0 4px ${t.colors.avatarRing}` }}
-          />
-        ) : (
-          <div
-            className="flex h-20 w-20 items-center justify-center rounded-full text-2xl font-semibold"
-            style={{
-              backgroundColor: t.colors.avatarInitialBg,
-              color: t.colors.avatarInitialText,
-              boxShadow: `0 0 0 4px ${t.colors.avatarRing}`,
-            }}
-          >
-            {initial}
-          </div>
-        )}
-        <h2
-          className="mt-4 text-xl tracking-tight"
-          style={{ color: t.colors.text, fontWeight: t.style.fontWeight }}
-        >
-          {fullName || 'Your Name'}
-        </h2>
-        {subtitle && (
-          <p className="mt-1 text-sm" style={{ color: t.colors.textSecondary }}>
-            {subtitle}
-          </p>
-        )}
-      </div>
-      {email && (
-        <div className="mt-5">
-          <div
-            className="flex items-center gap-2 border px-3 py-2 text-sm"
-            style={{
-              background: t.colors.contactBg,
-              borderColor: t.colors.contactBorder,
-              color: t.colors.contactText,
-              borderRadius: t.style.innerRadius,
-            }}
-          >
-            <svg
-              className="h-4 w-4 shrink-0"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              style={{ color: t.colors.iconColor }}
-              aria-hidden="true"
-            >
-              <path d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
-            </svg>
-            <span className="truncate">{email}</span>
-          </div>
-        </div>
-      )}
-    </div>
-  )
-}
 
 // ── Shared styles ─────────────────────────────────────────────────────────────
 
@@ -188,7 +100,9 @@ export default function OnboardingClient({
   const [phone, setPhone] = useState('')
 
   // ── Student
-  const [university, setUniversity] = useState('')
+  const [university, setUniversity] = useState(() =>
+    userEmail?.toLowerCase().endsWith('@uncw.edu') ? 'UNCW' : ''
+  )
   const [major, setMajor] = useState('')
   const [expectedGraduation, setExpectedGraduation] = useState('')
 
@@ -413,21 +327,47 @@ export default function OnboardingClient({
             />
           </div>
         )
-      case 'expected_graduation':
+      case 'expected_graduation': {
+        const gradParts = expectedGraduation ? expectedGraduation.split('-') : []
+        const gradYear = gradParts[0] ?? ''
+        const gradMonth = gradParts[1] ?? ''
+        const gradMonthNames = ['January','February','March','April','May','June','July','August','September','October','November','December']
+        const gradYears = Array.from({ length: 11 }, (_, i) => String(2024 + i))
         return (
           <div key={key}>
             {labelEl}
             {def.hint && (
               <p className="mb-1 text-xs text-zinc-400 dark:text-zinc-500">{def.hint}</p>
             )}
-            <input
-              type="month"
-              value={expectedGraduation}
-              onChange={(e) => setExpectedGraduation(e.target.value)}
-              className={inputClass}
-            />
+            <div className="flex gap-2">
+              <select
+                value={gradMonth}
+                onChange={(e) => {
+                  const m = e.target.value
+                  setExpectedGraduation(gradYear && m ? `${gradYear}-${m}` : '')
+                }}
+                className={`${inputClass} flex-1`}
+              >
+                <option value="">Month</option>
+                {gradMonthNames.map((name, i) => (
+                  <option key={i} value={String(i + 1).padStart(2, '0')}>{name}</option>
+                ))}
+              </select>
+              <select
+                value={gradYear}
+                onChange={(e) => {
+                  const y = e.target.value
+                  setExpectedGraduation(y && gradMonth ? `${y}-${gradMonth}` : '')
+                }}
+                className={`${inputClass} flex-1`}
+              >
+                <option value="">Year</option>
+                {gradYears.map((y) => <option key={y} value={y}>{y}</option>)}
+              </select>
+            </div>
           </div>
         )
+      }
       case 'department':
         return (
           <div key={key}>
@@ -456,19 +396,6 @@ export default function OnboardingClient({
         )
       default:
         return null
-    }
-  }
-
-  // ── Preview subtitle ─────────────────────────────────────────────────────
-
-  function getPreviewSubtitle(): string {
-    switch (persona) {
-      case 'professional':
-        return [title, company].filter(Boolean).join(' at ')
-      case 'student':
-        return [major, university].filter(Boolean).join(' · ')
-      case 'recruiter':
-        return [department, company].filter(Boolean).join(', ')
     }
   }
 
@@ -779,7 +706,7 @@ export default function OnboardingClient({
                             style={{
                               width: '22px',
                               height: '22px',
-                              backgroundColor: t.colors.avatarInitialBg,
+                              background: getThemeCardColors(t.id).avatarGradient,
                               boxShadow: `0 0 0 2px ${t.colors.avatarRing}`,
                             }}
                           />
@@ -854,12 +781,57 @@ export default function OnboardingClient({
                 <p className="mb-4 text-center text-xs font-medium uppercase tracking-wider text-zinc-400">
                   Preview
                 </p>
-                <CardMiniPreview
-                  fullName={fullName}
-                  subtitle={getPreviewSubtitle()}
-                  email={email}
-                  avatarUrl={avatarUrl}
+                <BusinessCard
+                  profile={{
+                    id: userId,
+                    username: username || 'preview',
+                    full_name: fullName || null,
+                    email: email || null,
+                    title: persona === 'professional' ? (title || null) : null,
+                    company: (persona === 'professional' || persona === 'recruiter') ? (company || null) : null,
+                    bio: null,
+                    avatar_url: avatarUrl,
+                    phone: null,
+                    website: website || null,
+                    social_links: {
+                      linkedin: linkedin || undefined,
+                      twitter: twitter || undefined,
+                      instagram: instagram || undefined,
+                      github: github || undefined,
+                      tiktok: tiktok || undefined,
+                    },
+                    theme,
+                    plan: null,
+                    stripe_customer_id: null,
+                    subscription_id: null,
+                    subscription_end_date: null,
+                    referred_by: null,
+                    created_at: '',
+                    updated_at: '',
+                    persona,
+                    department: null,
+                    phones: [],
+                    work_address: null,
+                    address_visibility: 'vcard_only',
+                    location: null,
+                    logo_url: null,
+                    brand_color_primary: null,
+                    brand_color_accent: null,
+                    student_info: persona === 'student' ? {
+                      university: university || undefined,
+                      major: major || undefined,
+                      expected_graduation: expectedGraduation || undefined,
+                    } : null,
+                    recruiter_info: persona === 'recruiter' ? {
+                      hiring_focus: hiringFocus || undefined,
+                    } : null,
+                    card_layout: null,
+                    card_back_fields: null,
+                    resume_url: null,
+                  } satisfies Profile}
+                  pageUrl="/preview"
                   theme={theme}
+                  hasResume={false}
                 />
               </div>
             </div>

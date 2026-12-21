@@ -5,6 +5,14 @@ import LinkfolLogo from '@/components/LinkfolLogo'
 import AvatarDropdown from '@/components/AvatarDropdown'
 import NavLinks from '@/components/NavLinks'
 
+function getInitials(name: string | null | undefined): string {
+  if (!name?.trim()) return ''
+  const parts = name.trim().split(/\s+/).filter(Boolean)
+  if (parts.length === 0) return ''
+  if (parts.length === 1) return parts[0][0].toUpperCase()
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase()
+}
+
 export default async function Navbar() {
   const headersList = await headers()
   const pathname = headersList.get('x-pathname')
@@ -23,7 +31,8 @@ export default async function Navbar() {
     .eq('id', user.id)
     .maybeSingle()
 
-  const initial = (profile?.full_name?.[0] ?? user.user_metadata?.full_name?.[0] ?? user.email?.[0] ?? 'U').toUpperCase()
+  const fullName = profile?.full_name ?? (user.user_metadata?.full_name as string | undefined) ?? null
+  const initials = getInitials(fullName) || (user.email?.[0] ?? 'U').toUpperCase()
   const email = user.email ?? ''
 
   return (
@@ -35,7 +44,7 @@ export default async function Navbar() {
 
         <NavLinks />
 
-        <AvatarDropdown initial={initial} email={email} />
+        <AvatarDropdown initial={initials} email={email} />
       </div>
     </header>
   )

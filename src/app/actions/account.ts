@@ -41,5 +41,5 @@ export async function deleteAccount(): Promise<{ error: string }> {
   if (e5) return { error: `Step 5 (auth.admin.deleteUser) failed: ${e5.message}` }
 
   await supabase.auth.signOut({ scope: 'global' })
-  redirect('/')
+  redirect('/?deleted=1')
 }

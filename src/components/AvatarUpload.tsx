@@ -16,10 +16,16 @@ function AvatarPreview({ name, avatarUrl }: { name: string | null; avatarUrl: st
       />
     )
   }
-  const initial = name?.trim().charAt(0).toUpperCase() ?? '?'
+  const parts = (name ?? '').trim().split(/\s+/).filter(Boolean)
+  const initials = parts.length >= 2
+    ? (parts[0][0] + parts[parts.length - 1][0]).toUpperCase()
+    : parts[0]?.[0]?.toUpperCase() ?? '?'
   return (
-    <div className="flex h-20 w-20 items-center justify-center rounded-full bg-zinc-900 text-2xl font-semibold text-white dark:bg-zinc-100 dark:text-zinc-900">
-      {initial}
+    <div
+      className="flex h-20 w-20 items-center justify-center rounded-full text-2xl font-semibold text-white"
+      style={{ background: 'linear-gradient(135deg, #a78bfa, #6d28d9)' }}
+    >
+      {initials}
     </div>
   )
 }

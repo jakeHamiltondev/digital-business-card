@@ -3,11 +3,11 @@
 import { User, Phone, Share2, Palette, FileText } from 'lucide-react'
 
 const tabs = [
-  { id: 'basic', label: 'Basic Info', icon: User },
-  { id: 'contact', label: 'Contact', icon: Phone },
-  { id: 'social', label: 'Social Links', icon: Share2 },
-  { id: 'appearance', label: 'Appearance', icon: Palette },
-  { id: 'resume', label: 'Resume', icon: FileText },
+  { id: 'basic',      label: 'Basic Info',  mobileLabel: 'Basic',   icon: User      },
+  { id: 'contact',    label: 'Contact',      mobileLabel: 'Contact', icon: Phone     },
+  { id: 'social',     label: 'Social Links', mobileLabel: 'Links',   icon: Share2    },
+  { id: 'appearance', label: 'Appearance',   mobileLabel: 'Style',   icon: Palette   },
+  { id: 'resume',     label: 'Resume',       mobileLabel: 'Resume',  icon: FileText  },
 ] as const
 
 export type TabId = (typeof tabs)[number]['id']
@@ -28,13 +28,14 @@ export default function ProfileTabs({ activeTab, onTabChange }: ProfileTabsProps
             key={tab.id}
             type="button"
             onClick={() => onTabChange(tab.id)}
-            className={`flex items-center gap-2 whitespace-nowrap border-b-2 px-4 py-3 text-sm font-medium transition-colors ${
+            className={`flex flex-col items-center gap-0.5 whitespace-nowrap border-b-2 px-3 py-2 text-xs font-medium transition-colors sm:flex-row sm:gap-2 sm:px-4 sm:py-3 sm:text-sm ${
               isActive
                 ? 'border-zinc-900 text-zinc-900 dark:border-zinc-100 dark:text-zinc-100'
                 : 'border-transparent text-zinc-500 hover:text-zinc-700 dark:text-zinc-400 dark:hover:text-zinc-300'
             }`}
           >
             <Icon className="h-4 w-4" />
+            <span className="sm:hidden">{tab.mobileLabel}</span>
             <span className="hidden sm:inline">{tab.label}</span>
           </button>
         )

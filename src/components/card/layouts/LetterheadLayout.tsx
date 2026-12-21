@@ -305,8 +305,6 @@ export function LetterheadFront({ profile, pageUrl, userIsPro, t, hasResume }: L
           </div>
         )}
 
-        <div style={{ flex: 1 }} />
-
         {/* Action buttons — 3-column labeled grid */}
         {displayItems.length > 0 && (
           <div
@@ -315,6 +313,7 @@ export function LetterheadFront({ profile, pageUrl, userIsPro, t, hasResume }: L
               gridTemplateColumns: `repeat(${displayItems.length}, 1fr)`,
               gap: 8,
               width: '100%',
+              marginTop: 20,
             }}
           >
             {displayItems.map((item) => (
@@ -382,7 +381,7 @@ export function LetterheadFront({ profile, pageUrl, userIsPro, t, hasResume }: L
             profile={profile}
             bg={cc.buttonBg}
             textColor={cc.buttonText}
-            label="Save contact"
+            label="Save to my phone"
             icon={<SavePersonIcon />}
           />
         </div>

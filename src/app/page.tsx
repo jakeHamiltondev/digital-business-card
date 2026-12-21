@@ -7,6 +7,7 @@ import ReferralCapture from '@/components/ReferralCapture'
 import PhoneMockup from '@/components/landing/PhoneMockup'
 import { GraduationCap, Briefcase, Users, Pencil, QrCode, Check, X } from 'lucide-react'
 import { signInWithGoogle, signInWithMicrosoft } from '@/app/actions/auth'
+import SchoolBlockBanner from '@/components/SchoolBlockBanner'
 
 const landingTitle = 'Linkfol — Your Digital Business Card for Every Opportunity'
 const landingDescription =
@@ -176,13 +177,14 @@ export default async function Home({
   } = await supabase.auth.getUser()
   if (user) redirect('/dashboard')
 
-  const { ref, next: rawNext, error: rawError } = await searchParams
+  const { ref, next: rawNext, error: rawError, deleted: deletedParam } = await searchParams
   const referralCode = typeof ref === 'string' ? ref.slice(0, 64).replace(/[^a-zA-Z0-9_-]/g, '') : ''
   const nextParam =
     typeof rawNext === 'string' && rawNext.startsWith('/') && !rawNext.startsWith('//')
       ? rawNext
       : ''
   const hasAuthError = rawError === 'auth_failed'
+  const isDeleted = deletedParam === '1'
 
   return (
     <div className="flex min-h-screen flex-col bg-zinc-50 dark:bg-zinc-950">
@@ -226,11 +228,17 @@ export default async function Home({
             anytime from your phone — no reprints, no missed connections.
           </p>
           <div className="mt-10 flex flex-col items-center gap-4">
+            {isDeleted && (
+              <p className="rounded-lg bg-zinc-800 px-4 py-2.5 text-sm text-zinc-200 dark:bg-zinc-800">
+                Your account has been deleted.
+              </p>
+            )}
             {hasAuthError && (
               <p className="rounded-lg bg-red-50 px-4 py-2.5 text-sm text-red-600 dark:bg-red-950 dark:text-red-400">
                 Sign-in didn&apos;t work — please try again.
               </p>
             )}
+            <SchoolBlockBanner />
             <SignInButtons next={nextParam} />
             <p className="text-sm text-zinc-400 dark:text-zinc-500">
               Already have an account? Same buttons, just sign in.

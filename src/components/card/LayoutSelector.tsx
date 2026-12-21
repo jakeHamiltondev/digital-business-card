@@ -208,15 +208,22 @@ export default function LayoutSelector({
               </div>
 
               {/* Label */}
-              <span
-                className={`text-xs font-medium ${
-                  selected
-                    ? 'text-indigo-600 dark:text-indigo-400'
-                    : 'text-zinc-500 dark:text-zinc-400'
-                }`}
-              >
-                {layout.name}
-              </span>
+              <div className="flex items-center gap-1">
+                <span
+                  className={`text-xs font-medium ${
+                    selected
+                      ? 'text-indigo-600 dark:text-indigo-400'
+                      : 'text-zinc-500 dark:text-zinc-400'
+                  }`}
+                >
+                  {layout.name}
+                </span>
+                {layout.id === 'brand_front' && (
+                  <span className="inline-flex items-center rounded bg-amber-100 px-1 py-0.5 text-[9px] font-semibold uppercase tracking-wide text-amber-800 dark:bg-amber-900/30 dark:text-amber-400">
+                    Pro
+                  </span>
+                )}
+              </div>
             </button>
           )
         })}

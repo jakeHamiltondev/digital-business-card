@@ -9,7 +9,7 @@ import { updateProfile } from './actions'
 import type { Profile, Persona, AddressVisibility, PhoneEntry, WorkAddress, StudentInfo, RecruiterInfo, SocialLinks, ResumeEntry, FrontIdentityDisplay } from '@/lib/types'
 import ResumeClient from '@/app/dashboard/resume/ResumeClient'
 import ResumeUploadSection from '@/app/dashboard/resume/ResumeUploadSection'
-import { themes } from '@/lib/themes'
+import { themes, getThemeCardColors } from '@/lib/themes'
 import { isPro } from '@/lib/subscription'
 import { PERSONA_CONFIG, FIELD_DEFS, UNIVERSAL_EDITOR_SECTIONS, PRO_EDITOR_SECTION } from '@/lib/persona-config'
 import { getProfileCompleteness } from '@/lib/profile-completeness'
@@ -721,14 +721,45 @@ export default function ProfileForm({
             <input type="text" value={studentInfo.major ?? ''} onChange={(e) => updateStudentInfo('major', e.target.value)} placeholder={def.placeholder} className={inputClass} />
           </div>
         )
-      case 'expected_graduation':
+      case 'expected_graduation': {
+        const gradParts = (studentInfo.expected_graduation ?? '').split('-')
+        const gradYear = gradParts[0] ?? ''
+        const gradMonth = gradParts[1] ?? ''
+        const gradMonthNames = ['January','February','March','April','May','June','July','August','September','October','November','December']
+        const gradYears = Array.from({ length: 11 }, (_, i) => String(2024 + i))
         return (
           <div key={key}>
             {label}
             {def.hint && <p className="mb-1 text-xs text-zinc-400 dark:text-zinc-500">{def.hint}</p>}
-            <input type="month" value={studentInfo.expected_graduation ?? ''} onChange={(e) => updateStudentInfo('expected_graduation', e.target.value)} className={inputClass} />
+            <div className="flex gap-2">
+              <select
+                value={gradMonth}
+                onChange={(e) => {
+                  const m = e.target.value
+                  updateStudentInfo('expected_graduation', gradYear && m ? `${gradYear}-${m}` : '')
+                }}
+                className={`${selectClass} flex-1`}
+              >
+                <option value="">Month</option>
+                {gradMonthNames.map((name, i) => (
+                  <option key={i} value={String(i + 1).padStart(2, '0')}>{name}</option>
+                ))}
+              </select>
+              <select
+                value={gradYear}
+                onChange={(e) => {
+                  const y = e.target.value
+                  updateStudentInfo('expected_graduation', y && gradMonth ? `${y}-${gradMonth}` : '')
+                }}
+                className={`${selectClass} flex-1`}
+              >
+                <option value="">Year</option>
+                {gradYears.map((y) => <option key={y} value={y}>{y}</option>)}
+              </select>
+            </div>
           </div>
         )
+      }
       case 'campus_org':
         return (
           <div key={key}>
@@ -925,7 +956,7 @@ export default function ProfileForm({
       <ProfileTabs activeTab={activeTab} onTabChange={setActiveTab} />
 
     <form onSubmit={handleSubmit} className="">
-      <div className={`${activeTab !== 'resume' ? 'min-h-[400px] ' : ''}space-y-8 pb-24`}>
+      <div className={`${activeTab !== 'resume' ? 'min-h-[400px] ' : ''}space-y-8 pb-32 md:pb-16`}>
         {activeTab === 'basic' && (
           <>
             <AvatarUpload userId={userId} avatarUrl={profile.avatar_url} fullName={profile.full_name} />
@@ -1090,7 +1121,7 @@ export default function ProfileForm({
                     aria-pressed={selectedTheme === theme.id}
                   >
                     <div className="flex flex-col items-center px-2 py-3" style={{ background: theme.colors.background }}>
-                      <div className="rounded-full" style={{ width: '22px', height: '22px', backgroundColor: theme.colors.avatarInitialBg, boxShadow: `0 0 0 2px ${theme.colors.avatarRing}` }} />
+                      <div className="rounded-full" style={{ width: '22px', height: '22px', background: getThemeCardColors(theme.id).avatarGradient, boxShadow: `0 0 0 2px ${theme.colors.avatarRing}` }} />
                       <div style={{ height: '3px', backgroundColor: theme.colors.text, width: '80%', borderRadius: '2px', marginTop: '8px', opacity: 0.8 }} />
                       <div style={{ height: '2px', backgroundColor: theme.colors.textSecondary, width: '60%', borderRadius: '2px', marginTop: '4px', opacity: 0.7 }} />
                       <div style={{ height: '14px', backgroundColor: theme.colors.contactBg, width: '90%', borderRadius: theme.style.innerRadius, marginTop: '10px', border: `1px solid ${theme.colors.contactBorder}` }} />
@@ -1113,7 +1144,6 @@ export default function ProfileForm({
               <div>
                 <h2 className="text-sm font-semibold uppercase tracking-wider text-zinc-500 dark:text-zinc-400">
                   Card Layout
-                  {!userIsPro && <span className="ml-1.5 inline-flex items-center rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-800 dark:bg-amber-900/30 dark:text-amber-400">Pro</span>}
                 </h2>
                 <p className="mt-1 text-xs text-zinc-400 dark:text-zinc-500">
                   {userIsPro ? 'Choose how your card is structured.' : 'Letterhead is free. Upgrade to unlock all layouts.'}
@@ -1248,23 +1278,27 @@ export default function ProfileForm({
         )}
       </div>
 
-      {/* Sticky save — hidden on resume tab */}
-      {activeTab !== 'resume' && <div className="sticky bottom-20 z-30 flex items-center justify-end gap-3 py-3 md:bottom-4">
-        {saveError && (
-          <p className="text-sm font-medium text-red-600 dark:text-red-400">{saveError}</p>
-        )}
-        <button
-          type="submit"
-          disabled={isSaving || (() => {
-            if (!cardBackFields) return false
-            const qrOn = cardBackFields.includes('qr')
-            return cardBackFields.filter(id => id !== 'qr').length > (qrOn ? 4 : 6)
-          })()}
-          className="rounded-lg bg-zinc-900 px-5 py-2.5 text-sm font-medium text-white shadow-lg transition-colors hover:bg-zinc-700 disabled:opacity-50 dark:bg-zinc-50 dark:text-zinc-900 dark:hover:bg-zinc-200"
-        >
-          {isSaving ? 'Saving…' : 'Save Profile'}
-        </button>
-      </div>}
+      {/* Fixed save bar — hidden on resume tab */}
+      {activeTab !== 'resume' && (
+        <div className="fixed bottom-16 left-0 right-0 z-30 border-t border-zinc-200 bg-white px-4 py-3 dark:border-zinc-800 dark:bg-zinc-900 md:bottom-0">
+          <div className="mx-auto flex max-w-3xl items-center justify-end gap-3">
+            {saveError && (
+              <p className="text-sm font-medium text-red-600 dark:text-red-400">{saveError}</p>
+            )}
+            <button
+              type="submit"
+              disabled={isSaving || (() => {
+                if (!cardBackFields) return false
+                const qrOn = cardBackFields.includes('qr')
+                return cardBackFields.filter(id => id !== 'qr').length > (qrOn ? 4 : 6)
+              })()}
+              className="rounded-lg bg-zinc-900 px-5 py-2.5 text-sm font-medium text-white shadow-lg transition-colors hover:bg-zinc-700 disabled:opacity-50 dark:bg-zinc-50 dark:text-zinc-900 dark:hover:bg-zinc-200"
+            >
+              {isSaving ? 'Saving…' : 'Save Profile'}
+            </button>
+          </div>
+        </div>
+      )}
     </form>
 
     {activeTab === 'resume' && (

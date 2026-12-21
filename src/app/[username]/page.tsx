@@ -236,9 +236,21 @@ export default async function UserCardPage({ params, searchParams }: Props) {
         {isLoggedInViewer ? (
           <SaveCardButton profileId={profile.id} initialSaved={initialSaved} />
         ) : !user ? (
-          <div className="flex flex-col items-center gap-3">
-            <p className="text-sm font-medium text-zinc-500 dark:text-zinc-400">
-              Sign in to save to My Cards
+          <div className="flex flex-col gap-3">
+            <a
+              href={`/api/vcard/${username}`}
+              className="flex w-full items-center justify-center gap-2 rounded-xl border border-zinc-200 px-4 py-3 text-sm font-semibold text-zinc-700 transition-colors hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
+            >
+              <Download className="h-4 w-4" />
+              Save to my phone
+            </a>
+            <div className="flex items-center gap-3">
+              <div className="flex-1 border-t border-zinc-200 dark:border-zinc-700" />
+              <span className="text-xs text-zinc-400">or</span>
+              <div className="flex-1 border-t border-zinc-200 dark:border-zinc-700" />
+            </div>
+            <p className="text-center text-sm font-medium text-zinc-500 dark:text-zinc-400">
+              Save to Linkfol Contacts
             </p>
             <div className="flex w-full flex-col gap-2 sm:flex-row">
               <form action={signInToSave} className="flex-1">
@@ -260,13 +272,6 @@ export default async function UserCardPage({ params, searchParams }: Props) {
                 </button>
               </form>
             </div>
-            <a
-              href={`/api/vcard/${username}`}
-              className="flex items-center gap-1.5 text-sm text-zinc-500 underline-offset-4 hover:underline dark:text-zinc-400"
-            >
-              <Download className="h-3.5 w-3.5" />
-              Or download to your phone&apos;s contacts app
-            </a>
           </div>
         ) : null}
       </div>
