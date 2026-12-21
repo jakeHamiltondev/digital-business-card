@@ -1,6 +1,8 @@
 'use client'
 
 import { useRef, useState, useEffect } from 'react'
+import { useRouter } from 'next/navigation'
+import { setEditDirty } from '@/lib/edit-dirty'
 import { X, Plus, Lock, Mail, Phone, Globe, MapPin, QrCode, FileText } from 'lucide-react'
 import ProfileTabs from '@/components/ProfileTabs'
 import type { TabId } from '@/components/ProfileTabs'
@@ -611,8 +613,23 @@ export default function ProfileForm({
   // Submit state
   const [isSaving, setIsSaving] = useState(false)
   const [saveError, setSaveError] = useState<string | null>(null)
+  const [saveSuccess, setSaveSuccess] = useState(false)
+  const router = useRouter()
 
   const [activeTab, setActiveTab] = useState<TabId>('basic')
+
+  // Dirty tracking
+  const savedRef = useRef<string | null>(null)
+  const currentSnapshotStr = JSON.stringify({
+    persona, username, fullName, email, bio, title, company, department,
+    phones, website, location, workAddress, addressVisibility,
+    studentInfo, gradMonthDraft, gradYearDraft,
+    recruiterInfo, linkedin, twitter, instagram, github, tiktok,
+    selectedTheme, cardLayout, logoUrl, brandPrimary, brandAccent, useCustomColors,
+    cardBackFields, frontIdentityDisplay,
+  })
+  if (savedRef.current === null) savedRef.current = currentSnapshotStr
+  const isDirty = currentSnapshotStr !== savedRef.current
 
   // Optional tip
   const { missingOptional } = getProfileCompleteness(profile)
@@ -624,6 +641,21 @@ export default function ProfileForm({
       // ignore
     }
   }, [])
+
+  useEffect(() => {
+    setEditDirty(isDirty)
+    return () => setEditDirty(false)
+  }, [isDirty])
+
+  useEffect(() => {
+    if (!isDirty) return
+    function handler(e: BeforeUnloadEvent) {
+      e.preventDefault()
+      e.returnValue = ''
+    }
+    window.addEventListener('beforeunload', handler)
+    return () => window.removeEventListener('beforeunload', handler)
+  }, [isDirty])
 
   function dismissTip() {
     setTipDismissed(true)
@@ -887,6 +919,15 @@ export default function ProfileForm({
     setIsSaving(true)
     setSaveError(null)
 
+    const snapshotAtSubmit = JSON.stringify({
+      persona, username, fullName, email, bio, title, company, department,
+      phones, website, location, workAddress, addressVisibility,
+      studentInfo, gradMonthDraft, gradYearDraft,
+      recruiterInfo, linkedin, twitter, instagram, github, tiktok,
+      selectedTheme, cardLayout, logoUrl, brandPrimary, brandAccent, useCustomColors,
+      cardBackFields, frontIdentityDisplay,
+    })
+
     const socialLinks: SocialLinks = {}
     if (linkedin.trim()) socialLinks.linkedin = normalizeUrl(linkedin)
     if (twitter.trim()) socialLinks.twitter = normalizeUrl(twitter)
@@ -923,9 +964,16 @@ export default function ProfileForm({
         card_back_fields: cardBackFields,
         front_identity_display: frontIdentityDisplay,
       })
-      setSaveError(result.error)
+      if (result.error) {
+        setSaveError(result.error)
+      } else {
+        savedRef.current = snapshotAtSubmit
+        setSaveSuccess(true)
+        router.refresh()
+        setTimeout(() => setSaveSuccess(false), 2000)
+      }
     } catch {
-      // redirect() throws — navigation handled by Next.js, component unmounts
+      setSaveError('Something went wrong. Please try again.')
     } finally {
       setIsSaving(false)
     }
@@ -966,7 +1014,7 @@ export default function ProfileForm({
       <ProfileTabs activeTab={activeTab} onTabChange={setActiveTab} />
 
     <form onSubmit={handleSubmit} className="">
-      <div className={`${activeTab !== 'resume' ? 'min-h-[400px] ' : ''}space-y-8 pb-32 md:pb-16`}>
+      <div className="space-y-8 pb-28 md:pb-12">
         {activeTab === 'basic' && (
           <>
             <AvatarUpload userId={userId} avatarUrl={profile.avatar_url} fullName={profile.full_name} theme={selectedTheme} />
@@ -1288,24 +1336,29 @@ export default function ProfileForm({
         )}
       </div>
 
-      {/* Fixed save bar — hidden on resume tab */}
-      {activeTab !== 'resume' && (
-        <div className="fixed bottom-16 left-0 right-0 z-30 border-t border-zinc-200 bg-white px-4 py-3 dark:border-zinc-800 dark:bg-zinc-900 md:bottom-0">
-          <div className="mx-auto flex max-w-3xl items-center justify-end gap-3">
-            {saveError && (
-              <p className="text-sm font-medium text-red-600 dark:text-red-400">{saveError}</p>
-            )}
-            <button
-              type="submit"
-              disabled={isSaving || (() => {
-                if (!cardBackFields) return false
-                const qrOn = cardBackFields.includes('qr')
-                return cardBackFields.filter(id => id !== 'qr').length > (qrOn ? 4 : 6)
-              })()}
-              className="rounded-lg bg-zinc-900 px-5 py-2.5 text-sm font-medium text-white shadow-lg transition-colors hover:bg-zinc-700 disabled:opacity-50 dark:bg-zinc-50 dark:text-zinc-900 dark:hover:bg-zinc-200"
-            >
-              {isSaving ? 'Saving…' : 'Save Profile'}
-            </button>
+      {/* Fixed save bar — dirty-only, hidden on resume tab */}
+      {activeTab !== 'resume' && (isDirty || isSaving || saveSuccess) && (
+        <div className="fixed bottom-16 left-0 right-0 z-30 border-t border-zinc-200 bg-white px-4 py-2 dark:border-zinc-800 dark:bg-zinc-900 md:bottom-0">
+          <div className="mx-auto flex max-w-3xl items-center justify-between gap-3">
+            <span className={`text-sm font-medium ${saveSuccess ? 'text-emerald-600 dark:text-emerald-400' : 'text-zinc-500 dark:text-zinc-400'}`}>
+              {saveSuccess ? 'Saved ✓' : 'Unsaved changes'}
+            </span>
+            <div className="flex items-center gap-3">
+              {saveError && (
+                <p className="text-sm text-red-600 dark:text-red-400">{saveError}</p>
+              )}
+              <button
+                type="submit"
+                disabled={isSaving || saveSuccess || (() => {
+                  if (!cardBackFields) return false
+                  const qrOn = cardBackFields.includes('qr')
+                  return cardBackFields.filter(id => id !== 'qr').length > (qrOn ? 4 : 6)
+                })()}
+                className="rounded-lg bg-zinc-900 px-4 py-1.5 text-sm font-medium text-white transition-colors hover:bg-zinc-700 disabled:opacity-50 dark:bg-zinc-50 dark:text-zinc-900 dark:hover:bg-zinc-200"
+              >
+                {saveSuccess ? 'Saved ✓' : isSaving ? 'Saving…' : 'Save'}
+              </button>
+            </div>
           </div>
         </div>
       )}

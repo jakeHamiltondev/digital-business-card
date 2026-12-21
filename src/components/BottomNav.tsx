@@ -1,8 +1,9 @@
 'use client'
 
 import Link from 'next/link'
-import { usePathname } from 'next/navigation'
+import { usePathname, useRouter } from 'next/navigation'
 import { CreditCard, Pencil, Users } from 'lucide-react'
+import { getEditDirty } from '@/lib/edit-dirty'
 
 const tabs = [
   { label: 'My Card', href: '/dashboard', icon: CreditCard },
@@ -12,6 +13,7 @@ const tabs = [
 
 export default function BottomNav() {
   const pathname = usePathname()
+  const router = useRouter()
 
   if (
     pathname === '/onboarding' ||
@@ -33,6 +35,14 @@ export default function BottomNav() {
             <Link
               key={tab.href}
               href={tab.href}
+              onClick={(e) => {
+                if (tab.href !== '/edit' && getEditDirty()) {
+                  e.preventDefault()
+                  if (confirm('You have unsaved changes. Leave anyway?')) {
+                    router.push(tab.href)
+                  }
+                }
+              }}
               className={`flex flex-col items-center gap-1 px-3 py-2 text-xs font-semibold transition-colors ${
                 isActive
                   ? 'text-indigo-500 dark:text-indigo-400'

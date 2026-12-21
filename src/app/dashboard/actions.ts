@@ -2,7 +2,6 @@
 
 import { createClient } from '@/lib/supabase/server'
 import { revalidatePath } from 'next/cache'
-import { redirect } from 'next/navigation'
 import { isPro } from '@/lib/subscription'
 import type {
   Profile,
@@ -110,7 +109,7 @@ export async function updateProfile(data: {
 
   revalidatePath('/dashboard')
   revalidatePath(`/${username}`)
-  redirect(`/${username}`)
+  return { success: true, error: null }
 }
 
 export async function updateAvatarUrl(avatarUrl: string): Promise<FormState> {

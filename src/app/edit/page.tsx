@@ -47,7 +47,7 @@ export default async function EditPage() {
 
   return (
     <div className="min-h-screen bg-zinc-50 dark:bg-black">
-      <main className="mx-auto max-w-3xl space-y-8 px-4 py-10 pb-24 md:pb-10">
+      <main className="mx-auto max-w-3xl space-y-8 px-4 py-10 pb-36 md:pb-20">
         <ProfileForm
           profile={profile}
           userId={user.id}

@@ -242,7 +242,7 @@ export function LetterheadFront({ profile, pageUrl, userIsPro, t, hasResume }: L
       {/* ── Body ── */}
       <div
         style={{
-          padding: '0 20px 16px',
+          padding: '0 20px 20px',
           textAlign: 'center',
           display: 'flex',
           flexDirection: 'column',
