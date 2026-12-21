@@ -346,7 +346,7 @@ export function BrandFrontBack({ profile, pageUrl, userIsPro, t, hasResume }: La
                 textOverflow: 'ellipsis',
               }}
             >
-              {[profile.title, orgName].filter(Boolean).join(' · ')}
+              {profile.title || orgName}
             </p>
           )}
         </div>

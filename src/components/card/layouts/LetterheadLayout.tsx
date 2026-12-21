@@ -519,7 +519,7 @@ export function LetterheadBack({ profile, pageUrl, userIsPro, t, hasResume }: La
               textOverflow: 'ellipsis',
             }}
           >
-            {[titleDisplay, orgDisplay].filter(Boolean).join(' · ')}
+            {titleDisplay || orgDisplay}
           </div>
         </div>
       </div>
