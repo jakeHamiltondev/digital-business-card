@@ -59,13 +59,13 @@ function MicrosoftIcon({ className }: { className?: string }) {
 
 function SignInButtons({ next }: { next?: string }) {
   return (
-    <div className="flex w-full max-w-md flex-col gap-3">
+    <div className="flex w-full max-w-lg flex-col gap-3">
       <div className="flex flex-col gap-3 sm:flex-row">
         <form action={signInWithGoogle} className="flex-1">
           {next && <input type="hidden" name="next" value={next} />}
           <button
             type="submit"
-            className="flex w-full items-center justify-center gap-2.5 rounded-xl bg-zinc-900 px-6 py-3.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-zinc-700 dark:bg-zinc-50 dark:text-zinc-900 dark:hover:bg-zinc-200"
+            className="flex w-full items-center justify-center gap-2.5 whitespace-nowrap rounded-xl bg-zinc-900 px-6 py-3.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-zinc-700 dark:bg-zinc-50 dark:text-zinc-900 dark:hover:bg-zinc-200"
           >
             <GoogleIcon className="h-5 w-5" />
             Sign in with Google
@@ -75,7 +75,7 @@ function SignInButtons({ next }: { next?: string }) {
           {next && <input type="hidden" name="next" value={next} />}
           <button
             type="submit"
-            className="flex w-full items-center justify-center gap-2.5 rounded-xl bg-zinc-900 px-6 py-3.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-zinc-700 dark:bg-zinc-50 dark:text-zinc-900 dark:hover:bg-zinc-200"
+            className="flex w-full items-center justify-center gap-2.5 whitespace-nowrap rounded-xl bg-zinc-900 px-6 py-3.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-zinc-700 dark:bg-zinc-50 dark:text-zinc-900 dark:hover:bg-zinc-200"
           >
             <MicrosoftIcon className="h-5 w-5" />
             Sign in with Microsoft
@@ -89,13 +89,13 @@ function SignInButtons({ next }: { next?: string }) {
 
 function SignInButtonsDark({ next }: { next?: string }) {
   return (
-    <div className="flex w-full max-w-md flex-col gap-3">
+    <div className="flex w-full max-w-lg flex-col gap-3">
       <div className="flex flex-col gap-3 sm:flex-row">
         <form action={signInWithGoogle} className="flex-1">
           {next && <input type="hidden" name="next" value={next} />}
           <button
             type="submit"
-            className="flex w-full items-center justify-center gap-2.5 rounded-xl bg-white px-6 py-3.5 text-sm font-semibold text-zinc-900 shadow-sm transition-colors hover:bg-zinc-100"
+            className="flex w-full items-center justify-center gap-2.5 whitespace-nowrap rounded-xl bg-white px-6 py-3.5 text-sm font-semibold text-zinc-900 shadow-sm transition-colors hover:bg-zinc-100"
           >
             <GoogleIcon className="h-5 w-5" />
             Sign in with Google
@@ -105,7 +105,7 @@ function SignInButtonsDark({ next }: { next?: string }) {
           {next && <input type="hidden" name="next" value={next} />}
           <button
             type="submit"
-            className="flex w-full items-center justify-center gap-2.5 rounded-xl bg-white px-6 py-3.5 text-sm font-semibold text-zinc-900 shadow-sm transition-colors hover:bg-zinc-100"
+            className="flex w-full items-center justify-center gap-2.5 whitespace-nowrap rounded-xl bg-white px-6 py-3.5 text-sm font-semibold text-zinc-900 shadow-sm transition-colors hover:bg-zinc-100"
           >
             <MicrosoftIcon className="h-5 w-5" />
             Sign in with Microsoft
