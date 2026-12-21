@@ -8,6 +8,7 @@ import PhoneMockup from '@/components/landing/PhoneMockup'
 import { GraduationCap, Briefcase, Users, Pencil, QrCode, Check, X } from 'lucide-react'
 import { signInWithGoogle, signInWithMicrosoft } from '@/app/actions/auth'
 import SchoolBlockBanner from '@/components/SchoolBlockBanner'
+import EmailOtpFlow from '@/components/EmailOtpFlow'
 
 const landingTitle = 'Linkfol — Your Digital Business Card for Every Opportunity'
 const landingDescription =
@@ -58,54 +59,60 @@ function MicrosoftIcon({ className }: { className?: string }) {
 
 function SignInButtons({ next }: { next?: string }) {
   return (
-    <div className="flex flex-col items-center gap-3 sm:flex-row">
-      <form action={signInWithGoogle}>
-        {next && <input type="hidden" name="next" value={next} />}
-        <button
-          type="submit"
-          className="flex items-center gap-2.5 rounded-xl bg-zinc-900 px-6 py-3.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-zinc-700 dark:bg-zinc-50 dark:text-zinc-900 dark:hover:bg-zinc-200"
-        >
-          <GoogleIcon className="h-5 w-5" />
-          Sign in with Google
-        </button>
-      </form>
-      <form action={signInWithMicrosoft}>
-        {next && <input type="hidden" name="next" value={next} />}
-        <button
-          type="submit"
-          className="flex items-center gap-2.5 rounded-xl bg-zinc-900 px-6 py-3.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-zinc-700 dark:bg-zinc-50 dark:text-zinc-900 dark:hover:bg-zinc-200"
-        >
-          <MicrosoftIcon className="h-5 w-5" />
-          Sign in with Microsoft
-        </button>
-      </form>
+    <div className="flex w-full max-w-sm flex-col gap-3">
+      <div className="flex flex-col gap-3 sm:flex-row">
+        <form action={signInWithGoogle} className="flex-1">
+          {next && <input type="hidden" name="next" value={next} />}
+          <button
+            type="submit"
+            className="flex w-full items-center justify-center gap-2.5 rounded-xl bg-zinc-900 px-6 py-3.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-zinc-700 dark:bg-zinc-50 dark:text-zinc-900 dark:hover:bg-zinc-200"
+          >
+            <GoogleIcon className="h-5 w-5" />
+            Sign in with Google
+          </button>
+        </form>
+        <form action={signInWithMicrosoft} className="flex-1">
+          {next && <input type="hidden" name="next" value={next} />}
+          <button
+            type="submit"
+            className="flex w-full items-center justify-center gap-2.5 rounded-xl bg-zinc-900 px-6 py-3.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-zinc-700 dark:bg-zinc-50 dark:text-zinc-900 dark:hover:bg-zinc-200"
+          >
+            <MicrosoftIcon className="h-5 w-5" />
+            Sign in with Microsoft
+          </button>
+        </form>
+      </div>
+      <EmailOtpFlow next={next} emailInputId="email-otp-input" />
     </div>
   )
 }
 
 function SignInButtonsDark({ next }: { next?: string }) {
   return (
-    <div className="flex flex-col items-center gap-3 sm:flex-row">
-      <form action={signInWithGoogle}>
-        {next && <input type="hidden" name="next" value={next} />}
-        <button
-          type="submit"
-          className="flex items-center gap-2.5 rounded-xl bg-white px-6 py-3.5 text-sm font-semibold text-zinc-900 shadow-sm transition-colors hover:bg-zinc-100"
-        >
-          <GoogleIcon className="h-5 w-5" />
-          Sign in with Google
-        </button>
-      </form>
-      <form action={signInWithMicrosoft}>
-        {next && <input type="hidden" name="next" value={next} />}
-        <button
-          type="submit"
-          className="flex items-center gap-2.5 rounded-xl bg-white px-6 py-3.5 text-sm font-semibold text-zinc-900 shadow-sm transition-colors hover:bg-zinc-100"
-        >
-          <MicrosoftIcon className="h-5 w-5" />
-          Sign in with Microsoft
-        </button>
-      </form>
+    <div className="flex w-full max-w-sm flex-col gap-3">
+      <div className="flex flex-col gap-3 sm:flex-row">
+        <form action={signInWithGoogle} className="flex-1">
+          {next && <input type="hidden" name="next" value={next} />}
+          <button
+            type="submit"
+            className="flex w-full items-center justify-center gap-2.5 rounded-xl bg-white px-6 py-3.5 text-sm font-semibold text-zinc-900 shadow-sm transition-colors hover:bg-zinc-100"
+          >
+            <GoogleIcon className="h-5 w-5" />
+            Sign in with Google
+          </button>
+        </form>
+        <form action={signInWithMicrosoft} className="flex-1">
+          {next && <input type="hidden" name="next" value={next} />}
+          <button
+            type="submit"
+            className="flex w-full items-center justify-center gap-2.5 rounded-xl bg-white px-6 py-3.5 text-sm font-semibold text-zinc-900 shadow-sm transition-colors hover:bg-zinc-100"
+          >
+            <MicrosoftIcon className="h-5 w-5" />
+            Sign in with Microsoft
+          </button>
+        </form>
+      </div>
+      <EmailOtpFlow next={next} variant="dark" />
     </div>
   )
 }

@@ -8,6 +8,7 @@ import { createClient } from '@/lib/supabase/server'
 import { createAnonClient } from '@/lib/supabase/anon'
 import BusinessCard from '@/components/BusinessCard'
 import SaveCardButton from '@/components/SaveCardButton'
+import EmailOtpFlow from '@/components/EmailOtpFlow'
 import type { Profile } from '@/lib/types'
 import { isPro } from '@/lib/subscription'
 
@@ -268,6 +269,7 @@ export default async function UserCardPage({ params, searchParams }: Props) {
                 </button>
               </form>
             </div>
+            <EmailOtpFlow save={username} />
           </div>
         ) : null}
       </div>

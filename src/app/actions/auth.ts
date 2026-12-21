@@ -3,6 +3,7 @@
 import { redirect } from 'next/navigation'
 import { headers } from 'next/headers'
 import { createClient } from '@/lib/supabase/server'
+import { resolvePostLogin } from '@/lib/post-login'
 
 async function getOrigin(): Promise<string> {
   const h = await headers()
@@ -59,4 +60,11 @@ export async function signInWithMicrosoft(formData: FormData) {
   })
   if (error) redirect('/?error=auth_failed')
   if (data.url) redirect(data.url)
+}
+
+export async function getOtpPostLoginDest(params: {
+  save?: string
+  next?: string
+}): Promise<string> {
+  return resolvePostLogin(params)
 }
