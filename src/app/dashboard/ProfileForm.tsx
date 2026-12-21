@@ -569,6 +569,14 @@ export default function ProfileForm({
 
   // Student
   const [studentInfo, setStudentInfo] = useState<StudentInfo>(profile.student_info ?? {})
+  const [gradMonthDraft, setGradMonthDraft] = useState(() => {
+    const v = profile.student_info?.expected_graduation ?? ''
+    return v.split('-')[1] ?? ''
+  })
+  const [gradYearDraft, setGradYearDraft] = useState(() => {
+    const v = profile.student_info?.expected_graduation ?? ''
+    return v.split('-')[0] ?? ''
+  })
 
   // Recruiter
   const [recruiterInfo, setRecruiterInfo] = useState<RecruiterInfo>(profile.recruiter_info ?? {})
@@ -722,21 +730,21 @@ export default function ProfileForm({
           </div>
         )
       case 'expected_graduation': {
-        const gradParts = (studentInfo.expected_graduation ?? '').split('-')
-        const gradYear = gradParts[0] ?? ''
-        const gradMonth = gradParts[1] ?? ''
         const gradMonthNames = ['January','February','March','April','May','June','July','August','September','October','November','December']
-        const gradYears = Array.from({ length: 11 }, (_, i) => String(2024 + i))
+        const baseYears = Array.from({ length: 11 }, (_, i) => String(2024 + i))
+        const gradYears = gradYearDraft && !baseYears.includes(gradYearDraft) ? [gradYearDraft, ...baseYears] : baseYears
         return (
           <div key={key}>
             {label}
             {def.hint && <p className="mb-1 text-xs text-zinc-400 dark:text-zinc-500">{def.hint}</p>}
             <div className="flex gap-2">
               <select
-                value={gradMonth}
+                value={gradMonthDraft}
                 onChange={(e) => {
                   const m = e.target.value
-                  updateStudentInfo('expected_graduation', gradYear && m ? `${gradYear}-${m}` : '')
+                  setGradMonthDraft(m)
+                  if (gradYearDraft && m) updateStudentInfo('expected_graduation', `${gradYearDraft}-${m}`)
+                  else if (!m) updateStudentInfo('expected_graduation', '')
                 }}
                 className={`${selectClass} flex-1`}
               >
@@ -746,10 +754,12 @@ export default function ProfileForm({
                 ))}
               </select>
               <select
-                value={gradYear}
+                value={gradYearDraft}
                 onChange={(e) => {
                   const y = e.target.value
-                  updateStudentInfo('expected_graduation', y && gradMonth ? `${y}-${gradMonth}` : '')
+                  setGradYearDraft(y)
+                  if (y && gradMonthDraft) updateStudentInfo('expected_graduation', `${y}-${gradMonthDraft}`)
+                  else if (!y) updateStudentInfo('expected_graduation', '')
                 }}
                 className={`${selectClass} flex-1`}
               >
@@ -959,7 +969,7 @@ export default function ProfileForm({
       <div className={`${activeTab !== 'resume' ? 'min-h-[400px] ' : ''}space-y-8 pb-32 md:pb-16`}>
         {activeTab === 'basic' && (
           <>
-            <AvatarUpload userId={userId} avatarUrl={profile.avatar_url} fullName={profile.full_name} />
+            <AvatarUpload userId={userId} avatarUrl={profile.avatar_url} fullName={profile.full_name} theme={selectedTheme} />
             <p className="text-xs text-zinc-400 dark:text-zinc-500"><span className="text-red-500">*</span> Required</p>
 
             {/* Persona switcher */}

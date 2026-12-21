@@ -8,9 +8,10 @@ import FeedbackModal from '@/components/FeedbackModal'
 interface AvatarDropdownProps {
   initial: string
   email: string
+  gradient?: string
 }
 
-export default function AvatarDropdown({ initial, email }: AvatarDropdownProps) {
+export default function AvatarDropdown({ initial, email, gradient }: AvatarDropdownProps) {
   const [open, setOpen] = useState(false)
   const [feedbackOpen, setFeedbackOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
@@ -33,7 +34,7 @@ export default function AvatarDropdown({ initial, email }: AvatarDropdownProps) 
         <button
           onClick={() => setOpen(!open)}
           className="flex h-8 w-8 items-center justify-center rounded-full text-sm font-semibold text-white"
-          style={{ background: 'linear-gradient(135deg, #a78bfa, #6d28d9)' }}
+          style={{ background: gradient ?? 'linear-gradient(135deg, #a78bfa, #6d28d9)' }}
           aria-label="Account menu"
         >
           {initial}

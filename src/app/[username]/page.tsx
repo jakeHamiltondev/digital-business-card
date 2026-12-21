@@ -3,7 +3,7 @@ import Link from 'next/link'
 import { redirect } from 'next/navigation'
 import { after } from 'next/server'
 import { headers } from 'next/headers'
-import { ArrowLeft, Download } from 'lucide-react'
+import { ArrowLeft } from 'lucide-react'
 import { createClient } from '@/lib/supabase/server'
 import { createAnonClient } from '@/lib/supabase/anon'
 import BusinessCard from '@/components/BusinessCard'
@@ -237,18 +237,6 @@ export default async function UserCardPage({ params, searchParams }: Props) {
           <SaveCardButton profileId={profile.id} initialSaved={initialSaved} />
         ) : !user ? (
           <div className="flex flex-col gap-3">
-            <a
-              href={`/api/vcard/${username}`}
-              className="flex w-full items-center justify-center gap-2 rounded-xl border border-zinc-200 px-4 py-3 text-sm font-semibold text-zinc-700 transition-colors hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
-            >
-              <Download className="h-4 w-4" />
-              Save to my phone
-            </a>
-            <div className="flex items-center gap-3">
-              <div className="flex-1 border-t border-zinc-200 dark:border-zinc-700" />
-              <span className="text-xs text-zinc-400">or</span>
-              <div className="flex-1 border-t border-zinc-200 dark:border-zinc-700" />
-            </div>
             <p className="text-center text-sm font-medium text-zinc-500 dark:text-zinc-400">
               Save to Linkfol Contacts
             </p>

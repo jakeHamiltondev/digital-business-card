@@ -247,6 +247,7 @@ export function LetterheadFront({ profile, pageUrl, userIsPro, t, hasResume }: L
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
+          justifyContent: 'center',
           flex: 1,
         }}
       >

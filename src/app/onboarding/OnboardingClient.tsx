@@ -105,6 +105,8 @@ export default function OnboardingClient({
   )
   const [major, setMajor] = useState('')
   const [expectedGraduation, setExpectedGraduation] = useState('')
+  const [gradMonthDraft, setGradMonthDraft] = useState('')
+  const [gradYearDraft, setGradYearDraft] = useState('')
 
   // ── Recruiter (also uses company above)
   const [department, setDepartment] = useState('')
@@ -328,11 +330,9 @@ export default function OnboardingClient({
           </div>
         )
       case 'expected_graduation': {
-        const gradParts = expectedGraduation ? expectedGraduation.split('-') : []
-        const gradYear = gradParts[0] ?? ''
-        const gradMonth = gradParts[1] ?? ''
         const gradMonthNames = ['January','February','March','April','May','June','July','August','September','October','November','December']
-        const gradYears = Array.from({ length: 11 }, (_, i) => String(2024 + i))
+        const baseYears = Array.from({ length: 11 }, (_, i) => String(2024 + i))
+        const gradYears = gradYearDraft && !baseYears.includes(gradYearDraft) ? [gradYearDraft, ...baseYears] : baseYears
         return (
           <div key={key}>
             {labelEl}
@@ -341,10 +341,12 @@ export default function OnboardingClient({
             )}
             <div className="flex gap-2">
               <select
-                value={gradMonth}
+                value={gradMonthDraft}
                 onChange={(e) => {
                   const m = e.target.value
-                  setExpectedGraduation(gradYear && m ? `${gradYear}-${m}` : '')
+                  setGradMonthDraft(m)
+                  if (gradYearDraft && m) setExpectedGraduation(`${gradYearDraft}-${m}`)
+                  else if (!m) setExpectedGraduation('')
                 }}
                 className={`${inputClass} flex-1`}
               >
@@ -354,10 +356,12 @@ export default function OnboardingClient({
                 ))}
               </select>
               <select
-                value={gradYear}
+                value={gradYearDraft}
                 onChange={(e) => {
                   const y = e.target.value
-                  setExpectedGraduation(y && gradMonth ? `${y}-${gradMonth}` : '')
+                  setGradYearDraft(y)
+                  if (y && gradMonthDraft) setExpectedGraduation(`${y}-${gradMonthDraft}`)
+                  else if (!y) setExpectedGraduation('')
                 }}
                 className={`${inputClass} flex-1`}
               >
@@ -627,6 +631,7 @@ export default function OnboardingClient({
                     userId={userId}
                     avatarUrl={avatarUrl}
                     fullName={fullName}
+                    theme={theme}
                     onAvatarChange={setAvatarUrl}
                   />
                 </section>

@@ -2,11 +2,12 @@
 
 import { useRef, useState } from 'react'
 import AvatarCropper from './AvatarCropper'
+import { getThemeCardColors } from '@/lib/themes'
 
 const ACCEPTED_TYPES = ['image/jpeg', 'image/png', 'image/webp']
 const MAX_SIZE = 2 * 1024 * 1024
 
-function AvatarPreview({ name, avatarUrl }: { name: string | null; avatarUrl: string | null }) {
+function AvatarPreview({ name, avatarUrl, theme }: { name: string | null; avatarUrl: string | null; theme?: string | null }) {
   if (avatarUrl) {
     return (
       <img
@@ -20,10 +21,11 @@ function AvatarPreview({ name, avatarUrl }: { name: string | null; avatarUrl: st
   const initials = parts.length >= 2
     ? (parts[0][0] + parts[parts.length - 1][0]).toUpperCase()
     : parts[0]?.[0]?.toUpperCase() ?? '?'
+  const gradient = getThemeCardColors(theme ?? 'midnight').avatarGradient
   return (
     <div
       className="flex h-20 w-20 items-center justify-center rounded-full text-2xl font-semibold text-white"
-      style={{ background: 'linear-gradient(135deg, #a78bfa, #6d28d9)' }}
+      style={{ background: gradient }}
     >
       {initials}
     </div>
@@ -34,11 +36,13 @@ export default function AvatarUpload({
   userId,
   avatarUrl: initialAvatarUrl,
   fullName,
+  theme,
   onAvatarChange,
 }: {
   userId: string
   avatarUrl: string | null
   fullName: string | null
+  theme?: string | null
   onAvatarChange?: (url: string) => void
 }) {
   const [avatarUrl, setAvatarUrl] = useState(initialAvatarUrl)
@@ -71,7 +75,7 @@ export default function AvatarUpload({
     <>
       <div className="flex items-center gap-5">
         <div className="shrink-0">
-          <AvatarPreview name={fullName} avatarUrl={avatarUrl} />
+          <AvatarPreview name={fullName} avatarUrl={avatarUrl} theme={theme} />
         </div>
 
         <div className="flex flex-col gap-2">

@@ -4,6 +4,7 @@ import { createClient } from '@/lib/supabase/server'
 import LinkfolLogo from '@/components/LinkfolLogo'
 import AvatarDropdown from '@/components/AvatarDropdown'
 import NavLinks from '@/components/NavLinks'
+import { getThemeCardColors } from '@/lib/themes'
 
 function getInitials(name: string | null | undefined): string {
   if (!name?.trim()) return ''
@@ -27,13 +28,14 @@ export default async function Navbar() {
 
   const { data: profile } = await supabase
     .from('profiles')
-    .select('full_name')
+    .select('full_name, theme')
     .eq('id', user.id)
     .maybeSingle()
 
   const fullName = profile?.full_name ?? (user.user_metadata?.full_name as string | undefined) ?? null
   const initials = getInitials(fullName) || (user.email?.[0] ?? 'U').toUpperCase()
   const email = user.email ?? ''
+  const gradient = getThemeCardColors(profile?.theme ?? 'midnight').avatarGradient
 
   return (
     <header className="border-b border-zinc-200 bg-white dark:border-zinc-800 dark:bg-zinc-900">
@@ -44,7 +46,7 @@ export default async function Navbar() {
 
         <NavLinks />
 
-        <AvatarDropdown initial={initials} email={email} />
+        <AvatarDropdown initial={initials} email={email} gradient={gradient} />
       </div>
     </header>
   )
