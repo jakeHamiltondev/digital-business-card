@@ -38,12 +38,18 @@ export default async function OnboardingPage() {
     username = tempUsername
   }
 
+  const meta = (user.user_metadata ?? {}) as Record<string, string | undefined>
+  const metaFullName = meta.full_name ?? meta.name ?? ''
+  const metaAvatarUrl = meta.avatar_url ?? meta.picture ?? null
+
   return (
     <OnboardingClient
       userId={user.id}
       userEmail={user.email ?? null}
       existingUsername={username!}
       existingAvatarUrl={avatarUrl}
+      initialFullName={metaFullName}
+      initialAvatarUrl={metaAvatarUrl}
     />
   )
 }

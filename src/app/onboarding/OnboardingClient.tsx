@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useRef } from 'react'
+import { useState, useRef, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { Briefcase, GraduationCap, Users } from 'lucide-react'
 import LinkfolLogo from '@/components/LinkfolLogo'
@@ -26,6 +26,10 @@ function nameToSlug(name: string): string {
     .toLowerCase()
     .replace(/[^a-z0-9]/g, '')
     .slice(0, 30)
+}
+
+function isAutoGenUsername(u: string): boolean {
+  return /^user-[a-f0-9]{8}$/.test(u)
 }
 
 type UsernameStatus = 'idle' | 'checking' | 'available' | 'taken' | 'invalid'
@@ -144,11 +148,15 @@ export default function OnboardingClient({
   userEmail,
   existingUsername,
   existingAvatarUrl,
+  initialFullName = '',
+  initialAvatarUrl = null,
 }: {
   userId: string
   userEmail: string | null
   existingUsername: string
   existingAvatarUrl: string | null
+  initialFullName?: string
+  initialAvatarUrl?: string | null
 }) {
   const router = useRouter()
 
@@ -157,11 +165,21 @@ export default function OnboardingClient({
   const [persona, setPersona] = useState<Persona>('professional')
 
   // ── Universal Step 2 fields
-  const [fullName, setFullName] = useState('')
+  const [fullName, setFullName] = useState(initialFullName)
   const [email, setEmail] = useState(userEmail ?? '')
-  const [username, setUsername] = useState(existingUsername)
+
+  // Pre-derive slug from name if the stored username is the auto-generated placeholder
+  const derivedSlug =
+    initialFullName && isAutoGenUsername(existingUsername)
+      ? nameToSlug(initialFullName)
+      : null
+  const initialUsername = derivedSlug && derivedSlug.length >= 2 ? derivedSlug : existingUsername
+
+  const [username, setUsername] = useState(initialUsername)
   const [usernameEdited, setUsernameEdited] = useState(false)
-  const [usernameStatus, setUsernameStatus] = useState<UsernameStatus>('idle')
+  const [usernameStatus, setUsernameStatus] = useState<UsernameStatus>(
+    derivedSlug && derivedSlug.length >= 2 ? 'checking' : 'idle'
+  )
   const [stepError, setStepError] = useState<string | null>(null)
 
   // ── Professional
@@ -186,11 +204,21 @@ export default function OnboardingClient({
   const [github, setGithub] = useState('')
   const [tiktok, setTiktok] = useState('')
   const [theme, setTheme] = useState('midnight')
-  const [avatarUrl, setAvatarUrl] = useState<string | null>(existingAvatarUrl)
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(existingAvatarUrl ?? initialAvatarUrl)
   const [isSaving, setIsSaving] = useState(false)
   const [saveError, setSaveError] = useState<string | null>(null)
 
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  // Run availability check for the pre-derived slug on mount
+  useEffect(() => {
+    if (derivedSlug && derivedSlug.length >= 2) {
+      checkUsername(derivedSlug).then((result) => {
+        setUsernameStatus(result.available ? 'available' : 'taken')
+      })
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
 
   // ── Username helpers ──────────────────────────────────────────────────────
 
